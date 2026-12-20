@@ -172,14 +172,21 @@ function TierCarousel({
   // Once a tier is done its logos stay where they ended, even as the page resets under them.
   const frozen = useRef(false);
   const s = shape[t.tier];
+  const count = t.sponsors.length;
 
   useEffect(() => {
     if (folded) return;
     const measure = () => {
       if (!outer.current || !area.current || !track.current) return;
-      const col = Math.min(window.innerWidth * 0.85, (area.current.clientHeight / s.rows) * s.ratio);
+      const natural = Math.min(window.innerWidth * 0.85, (area.current.clientHeight / s.rows) * s.ratio);
+      // A tier that fits on screen without sliding stretches to the page margins, like the others.
+      const cs = getComputedStyle(track.current);
+      const avail = window.innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const cols = Math.ceil(count / s.rows);
+      const col = cols * natural <= avail ? avail / cols : natural;
       const start = outer.current.getBoundingClientRect().top + window.scrollY - nav;
-      const distance = Math.max(0, track.current.scrollWidth - window.innerWidth);
+      const over = track.current.scrollWidth - window.innerWidth;
+      const distance = over > 2 ? over : 0; // ignore hairline borders
       const dwell = Math.round(window.innerHeight * DWELL);
       const prev = live.current;
       if (
@@ -204,7 +211,7 @@ function TierCarousel({
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [nav, s.rows, s.ratio, folded]);
+  }, [nav, s.rows, s.ratio, folded, count]);
 
   // Pause as the tier pins and again once its last partner is in, then fold a little past that.
   const prevY = useRef(0);
