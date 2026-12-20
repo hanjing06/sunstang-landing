@@ -39,6 +39,11 @@ const DWELL = 0.35;
 const HOLD_START = 450;
 const HOLD_END = 650;
 
+/** A finished tier fades out (FADE s), then its frame folds down into the strip (COLLAPSE s). */
+const FADE = 0.4;
+const COLLAPSE = 0.6;
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
 /** Springs the sideways slide so a fast scroll glides instead of snapping. */
 const SLIDE = { stiffness: 110, damping: 26, mass: 0.6 };
 
@@ -53,8 +58,12 @@ const holding = () => performance.now() < holdUntil;
 function brake(prev: number, y: number, stop: number, ms: number) {
   if (!(prev < stop && y >= stop) || y - prev > window.innerHeight * 1.5) return;
   if (y > stop) window.scrollTo({ top: stop, behavior: "instant" });
-  holdUntil = performance.now() + ms;
-  // Tells the scroll damper to drop any glide it still has in flight.
+  holdFor(ms);
+}
+
+/** Holds the page still for `ms`, and tells the scroll damper to drop any glide it has in flight. */
+function holdFor(ms: number) {
+  holdUntil = Math.max(holdUntil, performance.now() + ms);
   window.dispatchEvent(new Event("scrollhold"));
 }
 
@@ -158,6 +167,10 @@ function TierCarousel({
   const live = useRef(m);
   const [fold, setFold] = useState<Fold>(null);
   const folded = fold !== null || foldAll;
+  // True while a finished tier fades out and folds; the big frame stays on top until then.
+  const [leaving, setLeaving] = useState(false);
+  // Once a tier is done its logos stay where they ended, even as the page resets under them.
+  const frozen = useRef(false);
   const s = shape[t.tier];
 
   useEffect(() => {
@@ -205,9 +218,12 @@ function TierCarousel({
     const end = start + distance + dwell;
     if (y < end) return;
     const frameH = window.innerHeight - nav;
-    // Near: the frame is still on screen, so it shrinks in place under the navbar.
+    // Near: the frame is still on screen, so it fades out and folds in place under the navbar.
     // Far (e.g. a jump link went past it): fold silently and keep the view where it is.
-    setFold({ near: y < end + frameH * 0.5, fullH: outer.current.offsetHeight, start });
+    const near = y < end + frameH * 0.5;
+    frozen.current = true;
+    setLeaving(near);
+    setFold({ near, fullH: outer.current.offsetHeight, start });
   });
 
   useLayoutEffect(() => {
@@ -222,19 +238,25 @@ function TierCarousel({
     const frameH = window.innerHeight - nav;
     el.style.height = `${frameH}px`;
     window.scrollTo({ top: fold.start, behavior: "instant" });
-    const a = animate(el, { height: [frameH, stripH] }, { duration: 0.7, ease: [0.22, 1, 0.36, 1] });
+    // Keep the page still while it plays, so nothing shifts under the reader.
+    holdFor((FADE + COLLAPSE) * 1000);
+    const a = animate(el, { height: [frameH, stripH] }, { duration: COLLAPSE, delay: FADE, ease: EASE_OUT });
     a.then(() => {
       el.style.height = "auto";
+      setLeaving(false);
     });
     return () => a.stop();
     // Runs once, when the tier folds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [folded]);
 
-  const rawX = useTransform(scrollY, (y) => -Math.min(live.current.distance, Math.max(0, y - live.current.start)));
+  const rawX = useTransform(scrollY, (y) =>
+    frozen.current ? -live.current.distance : -Math.min(live.current.distance, Math.max(0, y - live.current.start)),
+  );
   const x = useSpring(rawX, SLIDE);
   const rawProgress = useTransform(scrollY, (y) => {
     const { start, distance } = live.current;
+    if (frozen.current) return 1;
     return distance ? Math.min(1, Math.max(0, (y - start) / distance)) : 1;
   });
   const progress = useSpring(rawProgress, SLIDE);
@@ -248,14 +270,46 @@ function TierCarousel({
     window.scrollTo({ top: m.start + target, behavior: "instant" });
   };
 
+  const frame = (overlay: boolean) => (
+    <div
+      className={`flex flex-col overflow-hidden ${overlay ? "absolute inset-x-0 top-0 bg-paper" : "sticky"}`}
+      style={{ top: overlay ? 0 : nav, height: `calc(100svh - ${nav}px)` }}
+    >
+      {/* The tier stays in the top-left corner for as long as its partners are sliding past */}
+      <div className={`flex shrink-0 items-baseline gap-x-5 pt-6 pb-5 ${gutter}`}>
+        <h3 id={overlay ? undefined : `tier-${t.tier}`} className="display text-5xl md:text-7xl">{t.label}</h3>
+        {t.amount && <p className="display text-2xl text-muted md:text-3xl">{t.amount}</p>}
+      </div>
+
+      <div ref={overlay ? undefined : area} className="relative min-h-0 flex-1 overflow-hidden pb-8">
+        <motion.div ref={overlay ? undefined : track} style={{ x }} onFocus={onFocus} className={`h-full w-max ${gutter}`}>
+          <ul
+            aria-label={overlay ? undefined : `${t.label} sponsors`}
+            className="grid h-full grid-flow-col border-s border-t border-line"
+            style={{ gridTemplateRows: `repeat(${s.rows}, minmax(0, 1fr))`, gridAutoColumns: `${m.col}px` }}
+          >
+            {t.sponsors.map((sp) => (
+              <Tile key={sp.name} sponsor={sp} tier={t.tier} fill />
+            ))}
+          </ul>
+        </motion.div>
+      </div>
+
+      {/* How far through this tier you are */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-line">
+        <motion.div className="h-full origin-left bg-ink" style={{ scaleX: progress }} />
+      </div>
+    </div>
+  );
+
   if (folded) {
     return (
-      <section ref={outer} aria-labelledby={`tier-${t.tier}`} className="overflow-hidden border-t border-line">
+      <section ref={outer} aria-labelledby={`tier-${t.tier}`} className="relative overflow-hidden border-t border-line">
         <motion.div
           ref={strip}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, delay: fold?.near ? 0.3 : 0 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: fold?.near ? FADE + COLLAPSE * 0.35 : 0, ease: EASE_OUT }}
           className={`flex items-start gap-6 py-5 md:gap-10 ${gutter}`}
         >
           <div className="w-28 shrink-0 md:w-44">
@@ -270,6 +324,20 @@ function TierCarousel({
             ))}
           </ul>
         </motion.div>
+
+        {/* The finished carousel fades and lifts away before the frame folds down */}
+        {leaving && (
+          <motion.div
+            aria-hidden="true"
+            inert
+            initial={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 0, y: -24 }}
+            transition={{ duration: FADE, ease: "easeOut" }}
+            className="absolute inset-x-0 top-0"
+          >
+            {frame(true)}
+          </motion.div>
+        )}
       </section>
     );
   }
@@ -281,32 +349,7 @@ function TierCarousel({
       className="border-t border-line"
       style={{ height: `calc(100svh - ${nav}px + ${m.distance + m.dwell}px)` }}
     >
-      <div className="sticky flex flex-col overflow-hidden" style={{ top: nav, height: `calc(100svh - ${nav}px)` }}>
-        {/* The tier stays in the top-left corner for as long as its partners are sliding past */}
-        <div className={`flex shrink-0 items-baseline gap-x-5 pt-6 pb-5 ${gutter}`}>
-          <h3 id={`tier-${t.tier}`} className="display text-5xl md:text-7xl">{t.label}</h3>
-          {t.amount && <p className="display text-2xl text-muted md:text-3xl">{t.amount}</p>}
-        </div>
-
-        <div ref={area} className="relative min-h-0 flex-1 overflow-hidden pb-8">
-          <motion.div ref={track} style={{ x }} onFocus={onFocus} className={`h-full w-max ${gutter}`}>
-            <ul
-              aria-label={`${t.label} sponsors`}
-              className="grid h-full grid-flow-col border-s border-t border-line"
-              style={{ gridTemplateRows: `repeat(${s.rows}, minmax(0, 1fr))`, gridAutoColumns: `${m.col}px` }}
-            >
-              {t.sponsors.map((sp) => (
-                <Tile key={sp.name} sponsor={sp} tier={t.tier} fill />
-              ))}
-            </ul>
-          </motion.div>
-        </div>
-
-        {/* How far through this tier you are */}
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-line">
-          <motion.div className="h-full origin-left bg-ink" style={{ scaleX: progress }} />
-        </div>
-      </div>
+      {frame(false)}
     </section>
   );
 }
