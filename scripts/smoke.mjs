@@ -8,6 +8,9 @@ const expectedRoutes = [
   "/",
   "/about",
   "/sponsors",
+  "/join",
+  "/subsystems",
+  "/subsystems/solar-array",
   "/robots.txt",
   "/sitemap.xml",
   "/manifest.webmanifest",
@@ -33,12 +36,8 @@ const health = await healthResponse.json();
 assert.equal(health.status, "ok", "Health check should report ok");
 
 const homepageResponse = await fetch(baseUrl);
-const homepage = await homepageResponse.text();
-assert.equal(
-  homepage.split(teamFeeUrl).length - 1 >= 2,
-  true,
-  "Homepage should include both team-fee calls to action",
-);
+const joinPage = await (await fetch(`${baseUrl}/join`)).text();
+assert.ok(joinPage.includes(teamFeeUrl), "Join page should link to the team fee");
 
 const csp = homepageResponse.headers.get("content-security-policy");
 assert.ok(csp?.includes("frame-ancestors 'none'"), "CSP should prevent framing");

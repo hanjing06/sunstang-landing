@@ -7,7 +7,7 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const contentSecurityPolicy = `
   default-src 'self';
   base-uri 'self';
-  connect-src 'self';
+  connect-src 'self' blob:;
   font-src 'self' data:;
   form-action 'self';
   frame-ancestors 'none';

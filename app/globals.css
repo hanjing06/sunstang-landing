@@ -1,25 +1,63 @@
 @import "tailwindcss";
 
+/*
+  SUNSTANG PALETTE — brown + yellow, OKLCH only.
+  Full rationale, contrast table and usage rules: docs/palette.md.
+  Change colours HERE; components use the Tailwind names (bg-espresso, text-gold…).
+
+  Brown family = hue 55, yellow family = hue 92 (hue held constant per family).
+  Contrast rule: fix by changing L only, keep C and H.
+*/
 :root {
-  --canvas: #f4f4f5;
-  --surface: #ffffff;
-  --ink: #181818;
-  --muted: #55515a;
-  --border: #dedce1;
-  --brand: #7626ad;
-  --brand-dark: #4f278c;
-  --brand-gold: #e98700;
+  /* Browns */
+  --espresso: oklch(0.245 0.038 55); /* dark surfaces — never pure black */
+  --cocoa: oklch(0.321 0.049 55);    /* raised dark surface, hover on espresso */
+  --bark: oklch(0.396 0.061 55);     /* secondary text on paper */
+  --latte: oklch(0.8 0.03 65);       /* secondary text on espresso/cocoa */
+  --oat: oklch(0.88 0.02 70);        /* hairlines on paper */
+  --paper: oklch(0.985 0.004 85);    /* light surface — near-white, never cream */
+
+  /* Yellows */
+  --gold: oklch(0.824 0.148 92);     /* the accent: fills, active states, text on espresso */
+  --butter: oklch(0.899 0.123 92);   /* hover/pressed of gold */
+
+  --line-dark: oklch(1 0 0 / 0.14);  /* hairlines on espresso */
+
+  /* Legacy aliases so sections not yet redesigned use the new palette.
+     Remove each once its section is rebuilt with the names above. */
+  --ink: var(--espresso);
+  --ink-2: var(--cocoa);
+  --muted: var(--bark);
+  --muted-dark: var(--latte);
+  --line: var(--oat);
+  --purple: var(--bark);
+  --purple-light: var(--latte);
+  --sun: var(--gold);
+  --paper-2: var(--paper);
 }
 
 @theme inline {
-  --color-canvas: var(--canvas);
-  --color-surface: var(--surface);
+  --color-espresso: var(--espresso);
+  --color-cocoa: var(--cocoa);
+  --color-bark: var(--bark);
+  --color-latte: var(--latte);
+  --color-oat: var(--oat);
+  --color-gold: var(--gold);
+  --color-butter: var(--butter);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
   --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-brand: var(--brand);
-  --color-brand-dark: var(--brand-dark);
-  --color-brand-gold: var(--brand-gold);
+  --color-muted-dark: var(--muted-dark);
+  --color-line: var(--line);
+  --color-line-dark: var(--line-dark);
+  --color-purple: var(--purple);
+  --color-purple-light: var(--purple-light);
+  --color-sun: var(--sun);
+
+  /* One typeface for the whole site. Headlines use its condensed width. */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -28,24 +66,97 @@ html {
 }
 
 body {
-  background: var(--canvas);
+  background: var(--paper);
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Condensed, heavy, uppercase — the editorial headline voice. */
+.display {
+  font-variation-settings: "wdth" 62;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+}
+
+.condensed {
+  font-variation-settings: "wdth" 70;
+}
+
+/* Photos get a neutral 1px outline so they don't bleed into the page. */
+.photo {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+/* Sponsor marquee. Static and wrapped under reduced motion. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee 60s linear infinite;
+}
+
+@media (hover: hover) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Home intro: hidden unless the inline gate in layout.tsx said "play". */
+.intro-overlay {
+  display: none;
+}
+
+html[data-intro="play"] .intro-overlay {
+  display: block;
+}
+
+html[data-intro="play"] body {
+  overflow: hidden;
 }
 
 :focus-visible {
-  outline: 3px solid var(--brand-gold);
+  outline: 3px solid var(--espresso);
   outline-offset: 3px;
 }
 
+/* Gold fails 3:1 on paper, so it is the focus colour on dark surfaces only. */
+:where(.bg-espresso, .bg-cocoa, .bg-ink, .bg-ink-2) :focus-visible {
+  outline-color: var(--gold);
+}
+
 ::selection {
-  background: var(--brand-dark);
-  color: white;
+  background: var(--gold);
+  color: var(--espresso);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  .marquee-dup {
+    display: none;
   }
 
   *,

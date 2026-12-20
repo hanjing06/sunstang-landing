@@ -1,5 +1,7 @@
 "use client";
 
+import "./globals.css";
+
 export default function GlobalError({
   unstable_retry,
 }: {
@@ -8,21 +10,18 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen items-center justify-center bg-canvas px-4 text-ink">
+      <body className="flex min-h-screen items-center justify-center bg-ink px-4 text-paper">
         <main className="max-w-2xl text-center">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
-            Unexpected error
-          </p>
-          <h1 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
+          <h1 className="display text-7xl">
             Something went wrong.
           </h1>
-          <p className="mt-5 leading-relaxed text-muted">
+          <p className="mt-5 leading-relaxed text-muted-dark">
             The page could not be displayed. Try loading it again.
           </p>
           <button
             type="button"
             onClick={() => unstable_retry()}
-            className="mt-8 rounded-md bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark"
+            className="mt-8 bg-sun px-6 py-3 font-bold uppercase text-ink"
           >
             Try again
           </button>

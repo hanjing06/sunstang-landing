@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased
+## Unreleased — 2026–27 rebrand
+
+- Editorial redesign:
+  - One typeface (Archivo, condensed headlines).
+  - OKLCH ink, paper, sun and purple palette.
+  - Hairline rules instead of cards.
+  - Sponsor marquee.
+  - No eyebrows, gradients or glows.
+- Moved all editable copy into typed files under `content/`.
+- Added one page per subsystem (overview, goals, designs, timeline, skills, leads).
+- Added the /subsystems index and /join pages, and a footer.
+- Rebuilt /sponsors with partner packages and the sponsor list grouped by tier.
+- Removed the generated 3D car. Only real CAD or Blender exports should be used.
+- Added the "Loading Icarus" home intro: the CAD builds part by part, drives at the camera, and its headlights flood into the hero. It plays once per session, can be skipped, and is off until a `.glb` export is configured.
+- Added a CLAUDE.md to every folder; archived the old site on `archive/legacy-v1`.
+
+## 0.1.0
 
 - Added the Sunstang landing, team, and sponsor pages.
 - Added supplied project, subsystem, team, and brand imagery.
