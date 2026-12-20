@@ -3,6 +3,7 @@ import SubsystemRow from "@/components/subsystem/subsystem-row";
 import ButtonLink from "@/components/ui/button-link";
 import Marquee from "@/components/ui/marquee";
 import Reveal from "@/components/ui/reveal";
+import CarSketch from "@/components/ui/car-sketch";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { stagger } from "@/components/ui/stagger";
 import { site } from "@/content/site";
@@ -15,8 +16,9 @@ export default function HomePage() {
   return (
     <main id="main-content">
       {/* 1 — Hero: the headline is the design */}
-      <section aria-labelledby="hero-title" className="overflow-hidden bg-ink px-4 pt-10 text-paper sm:px-6 md:pt-16">
-        <div className="mx-auto max-w-[90rem]">
+      <section aria-labelledby="hero-title" className="relative overflow-hidden bg-ink px-4 pt-10 text-paper sm:px-6 md:pt-16">
+        <CarSketch view="side" at="end" />
+        <div className="relative mx-auto max-w-[90rem]">
           <Reveal>
             <h1 id="hero-title" className="display text-[22vw] leading-[0.8] lg:text-[16.5rem]">
               We race{" "}
@@ -81,6 +83,7 @@ export default function HomePage() {
       <Section id="subsystems" labelledBy="subsystems-title" className="border-t border-line">
         <SectionHeader
           id="subsystems-title"
+          sketch="end"
           title={<>Nine teams.{" "}<br />One car.</>}
           intro="Every subteam owns a part of the car, from the cells on top to the tires on the road. Pick one to see its designs, goals and season timeline."
         />
@@ -92,7 +95,7 @@ export default function HomePage() {
       </Section>
 
       {/* 5 — Competitions */}
-      <Section tone="dark" labelledBy="race-title">
+      <Section tone="dark" labelledBy="race-title" sketch="start">
         <SectionHeader id="race-title" tone="dark" title="Built to compete." />
         <div className="grid md:grid-cols-2">
           {site.competitions.map((c, i) => (
@@ -128,7 +131,7 @@ export default function HomePage() {
       </section>
 
       {/* 7 — Join */}
-      <Section tone="dark" labelledBy="join-title">
+      <Section tone="dark" labelledBy="join-title" sketch="end">
         <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <Reveal>
             <h2 id="join-title" className="display text-7xl md:text-9xl">

@@ -11,8 +11,9 @@ import { useEffect } from "react";
 //
 // Left native on purpose: touch, keyboard, scrollbar drags, anchor links,
 // zoom (ctrl/cmd + wheel), horizontal scroll, scrollable inner elements,
-// reduced motion, and while the home intro holds the page. A "scrollhold"
-// window event (sent by the sponsor carousel) cancels any glide in flight.
+// reduced motion, and while the home intro holds the page. A "scrollshift"
+// window event (sent by the sponsor carousel when it re-lays out the page
+// under the reader) moves any glide in flight by the same amount.
 // ─────────────────────────────────────────────────────────────
 
 /** Wheel speed (px/ms) below which nothing is damped. */
@@ -115,19 +116,19 @@ export default function ScrollDamper() {
       if (!frame) frame = requestAnimationFrame(tick);
     };
 
-    // Something pinned the page (the sponsor carousel's holds): drop the glide in flight.
-    const onHold = () => {
-      stop();
-      target = window.scrollY;
-      lastSet = window.scrollY;
-      speed = 0;
+    // The page was re-laid out under the reader: carry the glide in flight along with it.
+    const onShift = (e: Event) => {
+      const delta = (e as CustomEvent<number>).detail;
+      if (!frame || typeof delta !== "number") return;
+      target += delta;
+      lastSet += delta;
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("scrollhold", onHold);
+    window.addEventListener("scrollshift", onShift);
     return () => {
       window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("scrollhold", onHold);
+      window.removeEventListener("scrollshift", onShift);
       stop();
     };
   }, []);

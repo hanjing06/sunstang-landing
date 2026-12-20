@@ -30,7 +30,7 @@ Content and presentation are split on purpose:
 
 - `content/` — **all** editable data as typed TS: `site.ts` (season, links, stats), `leads.ts` (roster), `sponsors.ts` (sponsors, tiers, packages), `subsystems/<slug>.ts` (one file per subteam). Shapes live in `content/types.ts`.
 - `app/` — routes that only read from `content/`. `app/subsystems/[slug]` is generated from `content/subsystems/index.ts` via `generateStaticParams` with `dynamicParams = false`, so a subsystem page exists iff it is in that list. `sitemap.ts` is derived the same way.
-- `components/` — presentational pieces grouped by area (`layout`, `ui`, `subsystem`, `people`). Server components by default; only `navbar`, `scroll-damper`, `reveal`, `intro`, `sponsor-carousel` and `sponsor-form` are client components.
+- `components/` — presentational pieces grouped by area (`layout`, `ui`, `subsystem`, `people`). Server components by default; only `navbar`, `scroll-damper`, `page-transition`, `reveal`, `intro`, `sponsor-carousel` and `sponsor-form` are client components.
 - Leads link to subsystem pages through `Lead.subsystems` (slugs); `leadsFor(slug)` in `content/leads.ts` drives the "Meet the leads" section on each subsystem page.
 - **3D:** never generate procedural or placeholder models. Only show a real CAD export from the team, as a `.glb` in `public/models/` (export steps are in `public/models/CLAUDE.md`).
 - **Home intro ("Loading Icarus"):** `components/intro/` with config in `content/intro.ts`. It is off while `intro.model` is null. An inline script in `app/layout.tsx` decides before first paint whether it plays (home page, first visit this session, motion allowed). The intro builds the CAD part by part, drives it at the camera, and floods into the hero through the headlights.
@@ -41,6 +41,7 @@ The look is deliberate. Keep to these rules unless the user changes them:
 
 - **One typeface:** Archivo, loaded in `app/layout.tsx`. Headlines use the `.display` class (condensed via the `wdth` axis, 800 weight, uppercase, tight leading). Don't add a second font.
 - **No** eyebrow labels above headings, cream or beige backgrounds, italic headlines, gradients or glows (on text or anywhere else), sparkle icons, or content boxed into cards.
+- **Texture** comes only from the team's CAD drawing via `CarSketch` (side view on dark bands, plan on light), static and faint. No grain, noise, airbrush or scroll-linked motion on it.
 - **Structure** comes from hairline rules (`border-line` / `border-line-dark`), full-bleed bands (`Section tone="light|dark|sun"`), numbered index rows and full-bleed photos.
 - **Colour** is OKLCH only, as tokens in `app/globals.css` (`paper`, `ink`, `muted`, `muted-dark`, `line`, `purple`, `sun`…). To fix contrast, change L only. `sun` is a fill on light backgrounds (ink text on it) and text only on `ink`.
 - **Interaction polish** follows the make-interfaces-feel-better rules:

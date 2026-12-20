@@ -25,6 +25,7 @@ export default function JoinPage() {
   return (
     <main id="main-content">
       <PageHero
+        sketch="end"
         title={<>Build a solar car before you <span className="text-sun">graduate.</span></>}
         intro="Sunstang is open to every Western student, in any program and any year. Bring curiosity; we’ll teach the rest."
       >
@@ -32,7 +33,7 @@ export default function JoinPage() {
       </PageHero>
 
       <Section labelledBy="steps-title">
-        <SectionHeader id="steps-title" title="Four steps in." />
+        <SectionHeader id="steps-title" sketch="end" title="Four steps in." />
         <ol className="grid md:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <Reveal as="li" key={s.title} delay={stagger(i)} className={`border-t-4 border-ink py-8 lg:px-6 ${i > 0 ? "" : "lg:ps-0"}`}>

@@ -46,7 +46,7 @@ export default function SponsorsPage() {
 
       {/* The board: a pinned sideways carousel, each tier's package then its partners */}
       <Section id="current" labelledBy="current-title" className="pb-0 md:pb-0">
-        <SectionHeader id="current-title" title="Thank you." intro="The partners who supported our last three cars, tier by tier. Keep scrolling to move through each one." />
+        <SectionHeader id="current-title" sketch="start" title="Thank you." intro="The partners who supported our last three cars, tier by tier. Keep scrolling to move through each one." />
       </Section>
       <div className="bg-paper text-ink">
         <SponsorCarousel
@@ -70,7 +70,7 @@ export default function SponsorsPage() {
       </div>
 
       {/* The ask, last: ways to help and the enquiry form */}
-      <Section id="ways" tone="dark" labelledBy="partner-title">
+      <Section id="ways" tone="dark" labelledBy="partner-title" sketch="end">
         <SectionHeader
           id="partner-title"
           tone="dark"

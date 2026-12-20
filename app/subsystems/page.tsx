@@ -16,6 +16,7 @@ export default function SubsystemsPage() {
   return (
     <main id="main-content">
       <PageHero
+        sketch="end"
         title="How the car comes together."
         intro="Sunstang is split into electrical, mechanical and operations subteams. Each page covers what the subteam does, its designs, goals and season timeline. Start here if you’re thinking about joining."
       />

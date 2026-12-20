@@ -56,7 +56,7 @@ export default async function SubsystemPage({ params }: PageProps<"/subsystems/[
 
       {/* What we own */}
       <Section labelledBy="does-title">
-        <SectionHeader id="does-title" title="What we own." />
+        <SectionHeader id="does-title" sketch="end" title="What we own." />
         <ol className="grid md:grid-cols-2">
           {s.responsibilities.map((r, i) => (
             <Reveal as="li" key={r} delay={stagger(i, 2)} className={`flex gap-6 border-t border-line py-6 text-xl font-medium md:text-2xl ${i % 2 === 1 ? "md:border-s md:ps-8" : "md:pe-8"}`}>
@@ -82,7 +82,7 @@ export default async function SubsystemPage({ params }: PageProps<"/subsystems/[
       </Section>
 
       {/* Designs */}
-      <Section tone="dark" labelledBy="designs-title">
+      <Section tone="dark" labelledBy="designs-title" sketch="start">
         <SectionHeader id="designs-title" tone="dark" title="What we’re building." />
         <div className="space-y-20">
           {s.designs.map((d, i) => (
