@@ -22,8 +22,8 @@ export const site = {
   ],
   links: {
     teamFee: "https://estore.eng.uwo.ca/products/sunstang-team-fee",
-    // TODO(operations): fill these in when confirmed. null hides the link.
-    instagram: null as string | null,
+    // null hides the link. TODO(operations): add the team LinkedIn page when it exists.
+    instagram: "https://www.instagram.com/westernsunstang/" as string | null,
     linkedin: null as string | null,
     sponsorshipEmail: "sunstang@uwo.ca" as string | null,
   },
