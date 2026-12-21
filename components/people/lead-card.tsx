@@ -34,7 +34,7 @@ export default function LeadCard({ lead, priority = false, delay = 0 }: { lead: 
           </div>
         )}
       </div>
-      <h3 className="display mt-4 text-3xl">{lead.name}</h3>
+      <h3 className="display mt-4 text-xl lg:text-3xl">{lead.name}</h3>
       <p className="mt-1 text-sm text-muted">
         {team ? (
           <Link

@@ -39,7 +39,7 @@ Content and presentation are split on purpose:
 
 The look is deliberate. Keep to these rules unless the user changes them:
 
-- **One typeface:** Archivo, loaded in `app/layout.tsx`. Headlines use the `.display` class (condensed via the `wdth` axis, 800 weight, uppercase, tight leading). Don't add a second font.
+- **One typeface:** Jost (a free Futura-style geometric sans; the team wanted Futura but has no web licence), loaded in `app/layout.tsx`. Headlines use the `.display` class (uppercase, tight leading). Weight steps down by level: `h1.display` 700, `h2.display` 600, `h3` and every other display line 500. Jost is wide, so huge headlines are sized in `vw` with a capped size at `2xl`, so that the longest single word (e.g. "AERODYNAMICS") fits at every width. Don't add a second font.
 - **No** eyebrow labels above headings, cream or beige backgrounds, italic headlines, gradients or glows (on text or anywhere else), sparkle icons, or content boxed into cards.
 - **Texture** comes only from the team's CAD drawing via `CarSketch` (side view on dark bands, plan on light), static and faint. No grain, noise, airbrush or scroll-linked motion on it.
 - **Structure** comes from hairline rules (`border-line` / `border-line-dark`), full-bleed bands (`Section tone="light|dark|sun"`), numbered index rows and full-bleed photos.

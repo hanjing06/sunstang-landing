@@ -60,7 +60,7 @@ export default async function SubsystemPage({ params }: PageProps<"/subsystems/[
         <ol className="grid md:grid-cols-2">
           {s.responsibilities.map((r, i) => (
             <Reveal as="li" key={r} delay={stagger(i, 2)} className={`flex gap-6 border-t border-line py-6 text-xl font-medium md:text-2xl ${i % 2 === 1 ? "md:border-s md:ps-8" : "md:pe-8"}`}>
-              <span aria-hidden="true" className="condensed font-bold tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
+              <span aria-hidden="true" className="font-bold tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
               {r}
             </Reveal>
           ))}
@@ -127,7 +127,7 @@ export default async function SubsystemPage({ params }: PageProps<"/subsystems/[
       <nav aria-label="Next subsystem" className="bg-sun px-4 text-ink sm:px-6">
         <Link href={`/subsystems/${next.slug}`} className="group mx-auto flex max-w-[90rem] flex-wrap items-end justify-between gap-4 py-14">
           <span className="text-sm font-bold uppercase tracking-[0.08em]">Next subsystem</span>
-          <span className="display text-6xl md:text-8xl">
+          <span className="display text-[10vw] md:text-8xl">
             {next.name} <span aria-hidden="true" className="inline-block transition-transform duration-150 group-hover:translate-x-2">→</span>
           </span>
         </Link>

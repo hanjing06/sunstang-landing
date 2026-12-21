@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Jost } from "next/font/google";
 import Intro from "@/components/intro/intro";
 import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
@@ -8,8 +8,8 @@ import { intro } from "@/content/intro";
 import { site } from "@/content/site";
 import "./globals.css";
 
-// The site's only typeface. Headlines use its width axis (see .display in globals.css).
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+// The site's only typeface: Jost, a free geometric sans in the Futura mould. See .display in globals.css.
+const jost = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
 
 const description =
   "Western University's student-led solar car team. We design, build and race solar electric vehicles in the Formula Sun Grand Prix and American Solar Challenge.";
@@ -39,7 +39,7 @@ document.documentElement.dataset.intro="play";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={archivo.variable} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={jost.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introGate }} />
       </head>

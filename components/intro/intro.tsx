@@ -150,7 +150,7 @@ export default function Intro() {
           <p className="display text-[13vw] leading-[0.8] md:text-[8.5rem]">
             Loading <span className="text-gold">{intro.carName}</span>
           </p>
-          <p ref={pctRef} aria-hidden="true" className="condensed shrink-0 text-2xl font-bold tabular-nums md:text-4xl">
+          <p ref={pctRef} aria-hidden="true" className="shrink-0 text-2xl font-bold tabular-nums md:text-4xl">
             00%
           </p>
         </div>

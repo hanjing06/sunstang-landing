@@ -24,7 +24,7 @@ export default function SponsorsPage() {
       return {
         tier,
         label: tierInfo[tier].label,
-        amount: pkg?.amount,
+        amount: pkg?.amount ?? tierInfo[tier].note,
         sponsors: sponsors.filter((s) => s.tier === tier),
       };
     })

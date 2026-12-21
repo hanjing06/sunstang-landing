@@ -91,12 +91,16 @@ export const sponsors: Sponsor[] = [
   { name: "Alumni donors", tier: "supporter", support: "Monetary support" },
 ];
 
-export const tierInfo: Record<SponsorTier, { label: string }> = {
+/**
+ * `note`: the line under a tier's name on the sponsor board when it has no package amount
+ * (the paid tiers show theirs from `packages`). TODO(fundraising): confirm the wording.
+ */
+export const tierInfo: Record<SponsorTier, { label: string; note?: string }> = {
   platinum: { label: "Platinum" },
   gold: { label: "Gold" },
   silver: { label: "Silver" },
   bronze: { label: "Bronze" },
-  supporter: { label: "Supporters" },
+  supporter: { label: "Supporters", note: "Friends of the team" },
 };
 
 export const tierOrder: SponsorTier[] = ["platinum", "gold", "silver", "bronze", "supporter"];

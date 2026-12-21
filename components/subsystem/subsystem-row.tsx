@@ -15,11 +15,11 @@ export default function SubsystemRow({ subsystem, index }: { subsystem: Subsyste
         href={`/subsystems/${subsystem.slug}`}
         className="group grid grid-cols-[3rem_1fr] items-center gap-x-4 gap-y-3 py-6 md:grid-cols-[4rem_1.3fr_1fr_8rem] md:gap-x-8 md:py-8"
       >
-        <span aria-hidden="true" className="condensed text-lg font-bold tabular-nums">
+        <span aria-hidden="true" className="text-lg font-bold tabular-nums">
           {String(index + 1).padStart(2, "0")}
         </span>
         <span>
-          <span className="display block text-5xl transition-colors duration-150 group-hover:text-purple md:text-7xl">
+          <span className="display block text-[10vw] transition-colors duration-150 group-hover:text-purple md:text-[4vw] xl:text-6xl 2xl:text-7xl">
             {subsystem.name}
           </span>
           <span className="mt-2 block text-xs font-bold uppercase tracking-[0.08em] opacity-70">

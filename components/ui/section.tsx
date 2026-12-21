@@ -40,7 +40,7 @@ export function Section({
   );
 }
 
-/** Condensed uppercase headline with an optional intro beside it. `id` is for aria-labelledby. */
+/** Big uppercase headline with an optional intro beside it. `id` is for aria-labelledby. */
 export function SectionHeader({
   id,
   title,
@@ -67,7 +67,7 @@ export function SectionHeader({
         </div>
       )}
       <Reveal className="relative">
-        <Tag id={id} className="display text-6xl sm:text-7xl md:text-8xl lg:text-9xl">
+        <Tag id={id} className="display text-[10vw] lg:text-8xl 2xl:text-9xl">
           {title}
         </Tag>
       </Reveal>

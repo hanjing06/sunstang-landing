@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import CarSketch, { type SketchAt } from "@/components/ui/car-sketch";
 import Reveal from "@/components/ui/reveal";
 
-/** Top band for inner pages: a huge condensed h1, an intro, optional actions. */
+/** Top band for inner pages: a huge h1, an intro, optional actions. */
 export default function PageHero({
   title,
   intro,
@@ -25,7 +25,7 @@ export default function PageHero({
       <div className="relative mx-auto max-w-[90rem]">
         {above}
         <Reveal>
-          <h1 className="display text-[17vw] leading-[0.82] md:text-[11rem]">{title}</h1>
+          <h1 className="display text-[11vw] leading-[0.85] 2xl:text-[10rem]">{title}</h1>
         </Reveal>
         {(intro || children) && (
           <Reveal delay={0.12} className="mt-10 grid gap-8 border-t border-line-dark pt-8 md:grid-cols-[1fr_1fr]">

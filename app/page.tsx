@@ -20,7 +20,7 @@ export default function HomePage() {
         <CarSketch view="side" at="end" />
         <div className="relative mx-auto max-w-[90rem]">
           <Reveal>
-            <h1 id="hero-title" className="display text-[22vw] leading-[0.8] lg:text-[16.5rem]">
+            <h1 id="hero-title" className="display text-[17vw] leading-[0.8] 2xl:text-[16rem]">
               We race{" "}
               <br />
               on <span className="text-sun">sunlight.</span>
@@ -100,7 +100,7 @@ export default function HomePage() {
         <div className="grid md:grid-cols-2">
           {site.competitions.map((c, i) => (
             <Reveal as="article" key={c.short} delay={stagger(i, 2)} className={`border-t border-line-dark py-10 ${i === 1 ? "md:border-s md:ps-12" : "md:pe-12"}`}>
-              <p aria-hidden="true" className="display text-[9rem] text-sun md:text-[12rem]">{c.short}</p>
+              <p aria-hidden="true" className="display text-[9rem] text-sun md:text-[7rem] lg:text-[9rem] 2xl:text-[12rem]">{c.short}</p>
               <h3 className="mt-6 text-2xl font-semibold">{c.name}</h3>
               <p className="mt-3 max-w-md leading-relaxed text-muted-dark">{c.blurb}</p>
             </Reveal>
@@ -134,7 +134,7 @@ export default function HomePage() {
       <Section tone="dark" labelledBy="join-title" sketch="end">
         <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <Reveal>
-            <h2 id="join-title" className="display text-7xl md:text-9xl">
+            <h2 id="join-title" className="display text-[10vw] lg:text-8xl 2xl:text-9xl">
               Build a solar car before you graduate.
             </h2>
           </Reveal>

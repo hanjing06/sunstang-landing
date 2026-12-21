@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import {
-  animate,
   motion,
   useMotionValueEvent,
   useReducedMotion,
@@ -11,7 +10,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Tile } from "@/components/sponsors/logo-board";
 import type { Sponsor, SponsorTier } from "@/content/types";
@@ -23,7 +22,11 @@ export type CarouselTier = {
   sponsors: Sponsor[];
 };
 
-/** Rows grow as tiers go down (platinum is one huge row); `ratio` is tile width ÷ tile height. */
+/**
+ * Rows grow as tiers go down (platinum is one huge row); `ratio` is tile width ÷ tile height.
+ * `rows` is the most a tier uses: the finished tiers' strips stack above the later ones and
+ * leave them less height, so a tier drops rows rather than let a tile get shorter than MIN_TILE.
+ */
 const shape: Record<SponsorTier, { rows: number; ratio: number }> = {
   platinum: { rows: 1, ratio: 1.3 },
   gold: { rows: 2, ratio: 1.5 },
@@ -33,26 +36,32 @@ const shape: Record<SponsorTier, { rows: number; ratio: number }> = {
 };
 
 /**
+ * Every tier takes the same scroll from pin to fold, so the board keeps an even rhythm: RUN is
+ * the slide itself, as a share of the viewport height, and a tier with fewer logos to move
+ * slides them more slowly over that same distance (a tier that fits on screen holds still).
+ */
+const RUN = 1.4;
+
+/**
  * Pinned scroll that does nothing, as shares of the viewport height. LEAD: after a tier pins,
  * before its logos start to slide. DWELL: after the last logo is in, before the tier folds.
  * TAIL: spare pinned room past the fold point, so a fast scroll that overshoots it never
  * unpins the frame (which used to make it jerk). The pauses are scroll room, not timers:
  * the page always answers the reader's scrolling and never moves back.
  */
+const MIN_TILE = 140;
+
 const LEAD = 0.3;
 const DWELL = 0.35;
 const TAIL = 0.5;
 
 /**
- * When a tier is done it collapses: every logo shrinks from its big tile and glides into its
- * spot in the strip (FLY s, slightly staggered), the tier name shrinks into the strip's corner,
- * the empty frame fades (FRAME_FADE s), then the space folds up (COLLAPSE s, after COLLAPSE_AT s).
+ * When a tier is done it folds into a one-line strip that stays pinned under the navbar, on top
+ * of the strips before it, and the next tier pins right below the stack: the board stays locked
+ * from the first tier to the last, and at the end every tier sits stacked as a strip. The
+ * finished frame crossfades into its strip and the next tier (FRAME_FADE s).
  */
-const FLY = 0.75;
-const FRAME_FADE = 0.3;
-const COLLAPSE = 0.5;
-const COLLAPSE_AT = 0.5;
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const FRAME_FADE = 0.45;
 
 /** Springs the sideways slide so a fast scroll glides instead of snapping. */
 const SLIDE = { stiffness: 110, damping: 26, mass: 0.6 };
@@ -140,11 +149,28 @@ export default function SponsorCarousel({ tiers, fallback }: { tiers: CarouselTi
     };
   }, [reduce]);
 
+  // Height of each tier's strip once it has folded (0 until then); the strips stack under the navbar.
+  const [strips, setStrips] = useState<number[]>(() => tiers.map(() => 0));
+  const onStrip = useCallback((i: number, h: number) => {
+    setStrips((prev) => (Math.abs(prev[i] - h) < 0.5 ? prev : prev.map((v, j) => (j === i ? h : v))));
+  }, []);
+
   if (reduce) return <>{fallback}</>;
   return (
     <div ref={first}>
-      {tiers.map((t) => (
-        <TierCarousel key={t.tier} tier={t} nav={nav} scrollY={scrollY} foldAll={foldAll} />
+      {tiers.map((t, i) => (
+        <TierCarousel
+          key={t.tier}
+          index={i}
+          tier={t}
+          nav={nav}
+          stack={strips.slice(0, i).reduce((a, b) => a + b, 0)}
+          // Once every tier has folded the strips stop pinning and leave together, as one block.
+          stuck={strips.some((h) => h === 0)}
+          onStrip={onStrip}
+          scrollY={scrollY}
+          foldAll={foldAll}
+        />
       ))}
     </div>
   );
@@ -153,22 +179,35 @@ export default function SponsorCarousel({ tiers, fallback }: { tiers: CarouselTi
 type Fold = null | { near: boolean; fullH: number; start: number; pinEnd: number };
 
 function TierCarousel({
+  index,
   tier: t,
-  nav,
+  nav: navbar,
+  stack,
+  stuck,
+  onStrip,
   scrollY,
   foldAll,
 }: {
+  index: number;
   tier: CarouselTier;
   nav: number;
+  /** Height of the finished tiers' strips pinned above this one. */
+  stack: number;
+  /** Whether this tier's strip pins on the stack once folded (false once every tier is done). */
+  stuck: boolean;
+  onStrip: (index: number, height: number) => void;
   scrollY: MotionValue<number>;
   foldAll: boolean;
 }) {
+  // This tier pins just below the navbar and the strips stacked above it.
+  const nav = navbar + stack;
   const outer = useRef<HTMLElement>(null);
   const area = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
-  const [m, setM] = useState({ start: 0, distance: 0, lead: 160, dwell: 240, tail: 300, col: 240 });
+  const s0 = shape[t.tier];
+  const [m, setM] = useState({ start: 0, distance: 0, lead: 160, run: 900, dwell: 240, tail: 300, col: 240, rows: s0.rows });
   // Latest metrics for the scroll transforms, which outlive renders.
   const live = useRef(m);
   const [fold, setFold] = useState<Fold>(null);
@@ -184,29 +223,34 @@ function TierCarousel({
     if (folded) return;
     const measure = () => {
       if (!outer.current || !area.current || !track.current) return;
-      const natural = Math.min(window.innerWidth * 0.85, (area.current.clientHeight / s.rows) * s.ratio);
+      const gridH = area.current.clientHeight - parseFloat(getComputedStyle(area.current).paddingBottom);
+      const rows = Math.max(1, Math.min(s.rows, Math.floor(gridH / MIN_TILE)));
+      const natural = Math.min(window.innerWidth * 0.85, (gridH / rows) * s.ratio);
       // A tier that fits on screen without sliding stretches to the page margins, like the others.
       const cs = getComputedStyle(track.current);
       const avail = window.innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const cols = Math.ceil(count / s.rows);
+      const cols = Math.ceil(count / rows);
       const col = cols * natural <= avail ? avail / cols : natural;
       const start = outer.current.getBoundingClientRect().top + window.scrollY - nav;
       const over = track.current.scrollWidth - window.innerWidth;
       const distance = over > 2 ? over : 0; // ignore hairline borders
       const vh = window.innerHeight;
       const dwell = Math.round(vh * DWELL);
-      const lead = distance > 0 ? Math.round(vh * LEAD) : 0;
+      const lead = Math.round(vh * LEAD);
+      const run = Math.round(vh * RUN);
       const tail = Math.round((vh - nav) * TAIL);
       const prev = live.current;
       if (
         Math.abs(col - prev.col) > 0.5 ||
+        rows !== prev.rows ||
         Math.abs(start - prev.start) > 0.5 ||
         Math.abs(distance - prev.distance) > 0.5 ||
         dwell !== prev.dwell ||
         lead !== prev.lead ||
+        run !== prev.run ||
         tail !== prev.tail
       ) {
-        live.current = { start, distance, lead, dwell, tail, col };
+        live.current = { start, distance, lead, run, dwell, tail, col, rows };
         setM(live.current);
       }
     };
@@ -225,10 +269,13 @@ function TierCarousel({
   }, [nav, s.rows, s.ratio, folded, count]);
 
   // Fold once the last partner is in and the reader has scrolled a little past.
-  useMotionValueEvent(scrollY, "change", (y) => {
+  useMotionValueEvent(scrollY, "change", () => {
     if (folded || !outer.current) return;
-    const { start, distance, lead, dwell, tail } = live.current;
-    const end = start + lead + distance + dwell;
+    // Read the page now, not the event's value: a tier above that just folded has already
+    // moved the page (and this tier) back up in this same event.
+    const y = window.scrollY;
+    const { start, lead, run, dwell, tail } = live.current;
+    const end = start + lead + run + dwell;
     if (y < end) return;
     // `over`: how far the frame has already scrolled up past its pinned spot (0 while pinned).
     // Near: some of the frame is still on screen, so it fades out and folds right where it is.
@@ -248,43 +295,48 @@ function TierCarousel({
   useLayoutEffect(() => {
     const el = outer.current;
     if (!fold || !el || !strip.current) return;
-    const stripH = strip.current.offsetHeight;
     if (!fold.near) {
       el.style.height = "auto";
       shiftScroll(-(fold.fullH - el.offsetHeight));
       return;
     }
     const frameH = window.innerHeight - nav;
-    el.style.height = `${frameH}px`;
-    // Puts the frame exactly where it already is on screen, so the swap can't be seen.
-    // Measured now, not when the fold was decided, since the reader may have kept scrolling.
+    el.style.height = "auto";
+    // Scroll back to where this tier pinned: its strip lands in its pinned spot on the stack
+    // and the next tier, which starts right under the strip, is at its own pin. `over`: how far
+    // this frame had already scrolled up past its pin, measured now, since the reader may have
+    // kept scrolling.
     const over = Math.min(frameH, Math.max(0, window.scrollY - fold.pinEnd));
     shiftScroll(fold.start + over - window.scrollY);
-    const flights = overlay.current ? collapseInto(overlay.current, strip.current) : [];
-    const a = animate(el, { height: [frameH, stripH] }, { duration: COLLAPSE, delay: COLLAPSE_AT, ease: EASE_OUT });
-    a.then(() => {
-      el.style.height = "auto";
-      setLeaving(false);
-    });
-    return () => {
-      a.stop();
-      flights.forEach((f) => f.stop());
-    };
+    const done = window.setTimeout(() => setLeaving(false), FRAME_FADE * 1000 + 50);
+    return () => window.clearTimeout(done);
     // Runs once, when the tier folds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [folded]);
 
-  const rawX = useTransform(scrollY, (y) =>
-    frozen.current
-      ? -live.current.distance
-      : -Math.min(live.current.distance, Math.max(0, y - live.current.start - live.current.lead)),
-  );
+  // Tell the board how tall this tier's strip is, so the tiers below pin under it.
+  useLayoutEffect(() => {
+    const el = strip.current;
+    const section = outer.current;
+    if (!folded || !el || !section) return;
+    const report = () => onStrip(index, section.offsetHeight);
+    report();
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      onStrip(index, 0);
+    };
+  }, [folded, index, onStrip]);
+
+  // How far through its slide this tier is, 0 to 1: the same scroll for every tier.
+  const through = (y: number) => {
+    const { start, lead, run } = live.current;
+    return frozen.current ? 1 : Math.min(1, Math.max(0, (y - start - lead) / run));
+  };
+  const rawX = useTransform(scrollY, (y) => -live.current.distance * through(y));
   const x = useSpring(rawX, SLIDE);
-  const rawProgress = useTransform(scrollY, (y) => {
-    const { start, lead, distance } = live.current;
-    if (frozen.current) return 1;
-    return distance ? Math.min(1, Math.max(0, (y - start - lead) / distance)) : 1;
-  });
+  const rawProgress = useTransform(scrollY, through);
   const progress = useSpring(rawProgress, SLIDE);
 
   // Tabbing to an off-screen tile scrolls the page to it, so focus never hides behind the pin.
@@ -293,7 +345,7 @@ function TierCarousel({
     area.current.scrollLeft = 0;
     const left = e.target.getBoundingClientRect().left - track.current.getBoundingClientRect().left;
     const target = Math.min(m.distance, Math.max(0, left - window.innerWidth * 0.3));
-    window.scrollTo({ top: m.start + m.lead + target, behavior: "instant" });
+    window.scrollTo({ top: m.start + m.lead + (m.distance ? (target / m.distance) * m.run : 0), behavior: "instant" });
   };
 
   const frame = (overlay: boolean) => (
@@ -302,9 +354,9 @@ function TierCarousel({
       style={{ top: overlay ? 0 : nav, height: `calc(100svh - ${nav}px)` }}
     >
       {/* The tier stays in the top-left corner for as long as its partners are sliding past */}
-      <div className={`flex shrink-0 items-baseline gap-x-5 pt-6 pb-5 ${gutter}`}>
+      <div className={`flex shrink-0 flex-wrap items-baseline gap-x-5 pt-6 pb-5 ${gutter}`}>
         <h3 id={overlay ? undefined : `tier-${t.tier}`} className="display text-5xl md:text-7xl">{t.label}</h3>
-        {t.amount && <p className="display text-2xl text-muted md:text-3xl">{t.amount}</p>}
+        {t.amount && <p className="display whitespace-nowrap text-2xl text-muted md:text-3xl">{t.amount}</p>}
       </div>
 
       <div ref={overlay ? undefined : area} className="relative min-h-0 flex-1 overflow-hidden pb-8">
@@ -312,7 +364,7 @@ function TierCarousel({
           <ul
             aria-label={overlay ? undefined : `${t.label} sponsors`}
             className="grid h-full grid-flow-col border-s border-t border-line"
-            style={{ gridTemplateRows: `repeat(${s.rows}, minmax(0, 1fr))`, gridAutoColumns: `${m.col}px` }}
+            style={{ gridTemplateRows: `repeat(${m.rows}, minmax(0, 1fr))`, gridAutoColumns: `${m.col}px` }}
           >
             {t.sponsors.map((sp) => (
               <Tile key={sp.name} sponsor={sp} tier={t.tier} fill />
@@ -333,24 +385,31 @@ function TierCarousel({
       <section
         ref={outer}
         aria-labelledby={`tier-${t.tier}`}
-        className={`relative border-t border-line ${leaving ? "" : "overflow-hidden"}`}
+        className={`${stuck ? "sticky" : "relative"} border-t border-line bg-paper ${leaving ? "z-30" : "z-20"}`}
+        style={stuck ? { top: nav } : undefined}
       >
-        {/* Above the fading frame, so its logos can be seen flying in */}
-        <div ref={strip} className={`relative z-10 flex items-start gap-6 py-5 md:gap-10 ${gutter}`}>
-          <div className="w-28 shrink-0 md:w-44">
+        {/* The strip the finished tier folds into, pinned on the stack under the navbar */}
+        <div ref={strip} className={`relative flex items-center gap-6 bg-paper py-3 md:gap-10 ${gutter}`}>
+          {/* Wide enough for the longest name and note on one line, so every strip's logos line up */}
+          <div className="w-44 shrink-0 whitespace-nowrap md:w-64">
             <h3 id={`tier-${t.tier}`} className="display text-2xl md:text-4xl">{t.label}</h3>
-            {t.amount && <p className="display mt-1 text-lg text-muted">{t.amount}</p>}
+            {t.amount && <p className="display text-sm text-muted md:text-lg">{t.amount}</p>}
           </div>
-          <ul aria-label={`${t.label} sponsors`} className="flex flex-1 flex-wrap items-center gap-x-8 gap-y-4">
+          {/* One line, so the stack stays short; the rest scrolls sideways (focus scrolls it too).
+              contain:paint keeps the hidden logos from widening the page on phones. */}
+          <ul
+            aria-label={`${t.label} sponsors`}
+            className="flex min-w-0 flex-1 items-center gap-x-8 overflow-x-auto [contain:paint] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {t.sponsors.map((sp) => (
-              <li key={sp.name}>
+              <li key={sp.name} className="shrink-0">
                 <StripItem sponsor={sp} />
               </li>
             ))}
           </ul>
         </div>
 
-        {/* The finished carousel's empty frame fades while its logos fly into the strip */}
+        {/* The finished carousel fades away over the next tier, which is already pinned beneath it */}
         {leaving && (
           <motion.div
             ref={overlay}
@@ -359,7 +418,7 @@ function TierCarousel({
             initial={{ opacity: 1 }}
             animate={{ opacity: 0 }}
             transition={{ duration: FRAME_FADE, ease: "easeOut" }}
-            className="absolute inset-x-0 top-0"
+            className="absolute inset-x-0 top-0 z-10"
           >
             {frame(true)}
           </motion.div>
@@ -373,67 +432,11 @@ function TierCarousel({
       ref={outer}
       aria-labelledby={`tier-${t.tier}`}
       className="border-t border-line"
-      style={{ height: `calc(100svh - ${nav}px + ${m.lead + m.distance + m.dwell + m.tail}px)` }}
+      style={{ height: `calc(100svh - ${nav}px + ${m.lead + m.run + m.dwell + m.tail}px)` }}
     >
       {frame(false)}
     </section>
   );
-}
-
-/**
- * FLIP each strip logo from where its tile shows it in the fading frame to its own spot, and
- * the strip's tier name from the big one. Tiles already slid off screen fade in instead.
- */
-function collapseInto(frame: HTMLElement, strip: HTMLElement) {
-  const flights: { stop: () => void }[] = [];
-  const tiles = frame.querySelectorAll<HTMLElement>("ul > li");
-  const items = strip.querySelectorAll<HTMLElement>("ul > li");
-
-  items.forEach((li, i) => {
-    const target = li.firstElementChild?.firstElementChild as HTMLElement | null;
-    const area = tiles[i]?.querySelector<HTMLElement>(":scope > * > span");
-    if (!target || !area) return;
-    const a = area.getBoundingClientRect();
-    // The logo's box inside the tile (the tile pads it by 14% of its width); or the name itself.
-    const name = area.querySelector<HTMLElement>(".display");
-    const f = name
-      ? name.getBoundingClientRect()
-      : new DOMRect(a.left + a.width * 0.14, a.top + a.width * 0.14, a.width * 0.72, a.height - a.width * 0.28);
-    const l = target.getBoundingClientRect();
-    target.style.transformOrigin = "50% 50%";
-    if (f.right <= 0 || f.left >= window.innerWidth || !l.width || !l.height) {
-      Object.assign(target.style, { opacity: "0", transform: "scale(0.6)" });
-      flights.push(animate(target, { opacity: [0, 1], scale: [0.6, 1] }, { duration: 0.4, delay: FLY * 0.5, ease: EASE_OUT }));
-      return;
-    }
-    const scale = Math.min(f.width / l.width, f.height / l.height);
-    const dx = f.left + f.width / 2 - (l.left + l.width / 2);
-    const dy = f.top + f.height / 2 - (l.top + l.height / 2);
-    // Start pose applied now, so the strip never shows its final layout for a frame first.
-    target.style.transform = `translateX(${dx}px) translateY(${dy}px) scale(${scale})`;
-    flights.push(
-      animate(target, { x: [dx, 0], y: [dy, 0], scale: [scale, 1] }, { duration: FLY, delay: Math.min(i, 12) * 0.025, ease: EASE_OUT }),
-    );
-  });
-
-  // The tier name shrinks from the big heading into the strip's corner.
-  const big = frame.querySelector<HTMLElement>("h3");
-  const label = strip.firstElementChild as HTMLElement | null;
-  const small = label?.querySelector<HTMLElement>("h3");
-  if (big && label && small) {
-    const b = big.getBoundingClientRect();
-    const sm = small.getBoundingClientRect();
-    label.style.transformOrigin = "0 0";
-    label.style.transform = `translateX(${b.left - sm.left}px) translateY(${b.top - sm.top}px) scale(${b.height / sm.height})`;
-    flights.push(
-      animate(
-        label,
-        { x: [b.left - sm.left, 0], y: [b.top - sm.top, 0], scale: [b.height / sm.height, 1] },
-        { duration: FLY, ease: EASE_OUT },
-      ),
-    );
-  }
-  return flights;
 }
 
 /** A small logo (or the name) for a folded tier's strip. Links out in a new tab when the sponsor has a `url`. */
@@ -450,7 +453,7 @@ function StripItem({ sponsor }: { sponsor: Sponsor }) {
       />
     </span>
   ) : (
-    <span className="condensed text-sm font-bold uppercase tracking-[0.04em] transition-colors duration-150 group-hover:text-bark">
+    <span className="text-sm font-bold uppercase tracking-[0.04em] transition-colors duration-150 group-hover:text-bark">
       {sponsor.name}
     </span>
   );
