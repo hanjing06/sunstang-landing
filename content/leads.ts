@@ -21,34 +21,34 @@ export const leads: Lead[] = [
   { name: "Liam McFadden", role: "Electrical Director", group: "executive", image: "/team/liam-mcfadden.webp", linkedin: "https://www.linkedin.com/in/liam-mcfadden-693b9a355/" },
   // TODO(internal affairs): headshot file spells it "Franko"; last season's site and LinkedIn say "Franco".
   { name: "Franco Moreno", role: "Mechanical Director", group: "executive", image: "/team/franco-moreno.webp", linkedin: "https://www.linkedin.com/in/franco-moreno-b78087249/" },
-  { name: "Evette Lin", role: "Electrical Consultant", group: "executive", image: "/team/evette-lin.webp" },
+  { name: "Evette Lin", role: "Electrical Consultant", group: "executive", image: "/team/evette-lin.webp", linkedin: "https://www.linkedin.com/in/evette-lin-44012b26a/" },
 
   // Electrical
-  { name: "Leonardo Sylvain", role: "Solar & MPPT Lead", group: "electrical", subsystems: ["solar-array"], image: "/team/leonardo-sylvain.webp" },
-  { name: "Sughra Hussain", role: "Solar & MPPT Lead", group: "electrical", subsystems: ["solar-array"], image: "/team/sughra-hussain.webp" },
-  { name: "Sean Virosetek", role: "Battery Pack Lead", group: "electrical", subsystems: ["battery-pack"], image: "/team/sean-virosetek.webp" },
-  { name: "Matias Ortega Gutierrez", role: "Battery Pack Lead", group: "electrical", subsystems: ["battery-pack"], image: "/team/matias-ortega-gutierrez.webp" },
-  { name: "Hanjing Lin", role: "Driver Controls Lead", group: "electrical", subsystems: ["driver-controls"], image: "/team/hanjing-lin.webp" },
+  { name: "Leonardo Sylvain", role: "Solar & MPPT Lead", group: "electrical", subsystems: ["solar-array"], image: "/team/leonardo-sylvain.webp", linkedin: "https://www.linkedin.com/in/leonardosylvain07/" },
+  { name: "Sughra Hussain", role: "Solar & MPPT Lead", group: "electrical", subsystems: ["solar-array"], image: "/team/sughra-hussain.webp", linkedin: "https://www.linkedin.com/in/sughra-hussain05/" },
+  { name: "Sean Virostek", role: "Battery Pack Lead", group: "electrical", subsystems: ["battery-pack"], image: "/team/sean-virostek.webp", linkedin: "https://www.linkedin.com/in/sean-virostek-b2436939a/" },
+  { name: "Matias Ortega Gutierrez", role: "Battery Pack Lead", group: "electrical", subsystems: ["battery-pack"], image: "/team/matias-ortega-gutierrez.webp", linkedin: "https://www.linkedin.com/in/matiasortegagutierrez/" },
+  { name: "Hanjing Lin", role: "Driver Controls Lead", group: "electrical", subsystems: ["driver-controls"], image: "/team/hanjing-lin.webp", linkedin: "https://www.linkedin.com/in/hanjing-lin-790252113/" },
   { name: "Mats Leis", role: "Driver Controls Lead", group: "electrical", subsystems: ["driver-controls"], image: "/team/mats-leis.webp", linkedin: "https://www.linkedin.com/in/mats-leis-4b9911271/" },
   { name: "Holly Mescal", role: "Powertrain Lead (Senior)", group: "electrical", subsystems: ["powertrain"], image: "/team/holly-mescal.webp", linkedin: "https://www.linkedin.com/in/holly-mescal-00b724215/" },
-  { name: "Sean Grenier", role: "Powertrain Lead (Junior)", group: "electrical", subsystems: ["powertrain"], image: "/team/sean-grenier.webp" },
+  { name: "Sean Grenier", role: "Powertrain Lead (Junior)", group: "electrical", subsystems: ["powertrain"], image: "/team/sean-grenier.webp", linkedin: "https://www.linkedin.com/in/sean-grenier-81a2473ba/" },
 
   // Mechanical
-  { name: "Dorothy Li", role: "Chassis & Fabrication Lead (Senior)", group: "mechanical", subsystems: ["chassis-fabrication"], image: "/team/dorothy-li.webp" },
-  { name: "Lucas Pannunzio", role: "Chassis & Fabrication Lead (Senior)", group: "mechanical", subsystems: ["chassis-fabrication"], image: "/team/lucas-pannunzio.webp" },
-  { name: "Sanjay Thamblipillai", role: "Chassis & Fabrication Lead (Junior)", group: "mechanical", subsystems: ["chassis-fabrication"], image: "/team/sanjay-thamblipillai.webp" },
+  { name: "Dorothy Li", role: "Chassis & Fabrication Lead (Senior)", group: "mechanical", subsystems: ["chassis-fabrication"], image: "/team/dorothy-li.webp", linkedin: "https://www.linkedin.com/in/-dorothy-li/" },
+  { name: "Lucas Pannunzio", role: "Chassis & Fabrication Lead (Senior)", group: "mechanical", subsystems: ["chassis-fabrication"], image: "/team/lucas-pannunzio.webp", linkedin: "https://www.linkedin.com/in/lucas-pannunzio-953655346/" },
+  { name: "Sanjay Thambipillai", role: "Chassis & Fabrication Lead (Junior)", group: "mechanical", subsystems: ["chassis-fabrication"], image: "/team/sanjay-thambipillai.webp", linkedin: "https://www.linkedin.com/in/sanjay-thambipillai/" },
   { name: "Kevin Hua", role: "Steering & Brakes Lead (Senior)", group: "mechanical", subsystems: ["steering-brakes"], image: "/team/kevin-hua.webp", linkedin: "https://www.linkedin.com/in/kevin-hua-29040430b/" },
-  { name: "Nathanael Tewodros", role: "Steering & Brakes Lead", group: "mechanical", subsystems: ["steering-brakes"], image: "/team/nathanael-tewodros.webp" },
+  { name: "Nathanael Tewodros", role: "Steering & Brakes Lead", group: "mechanical", subsystems: ["steering-brakes"], image: "/team/nathanael-tewodros.webp", linkedin: "https://www.linkedin.com/in/nathanael-tewodros-65222129a/" },
   { name: "Ling Li", role: "Suspension Lead (Senior)", group: "mechanical", subsystems: ["suspension"], image: "/team/ling-li.webp", linkedin: "https://www.linkedin.com/in/ling06/" },
-  { name: "Daniel Zhao", role: "Suspension Lead", group: "mechanical", subsystems: ["suspension"], image: "/team/daniel-zhao.webp" },
+  { name: "Daniel Zhao", role: "Suspension Lead", group: "mechanical", subsystems: ["suspension"], image: "/team/daniel-zhao.webp", linkedin: "https://www.linkedin.com/in/dzhao114/" },
   { name: "Maya Faris Watban", role: "Aerodynamics Lead", group: "mechanical", subsystems: ["aerodynamics"], image: "/team/maya-faris-watban.webp", linkedin: "https://www.linkedin.com/in/maya-faris-watban-1a716a397/" },
   { name: "Haydi Fahmy", role: "Aerodynamics Lead", group: "mechanical", subsystems: ["aerodynamics"], image: "/team/haydi-fahmy.webp" },
 
   // Operations
-  { name: "Lillian Zhang", role: "Sponsorship Lead", group: "operations", subsystems: ["operations"], image: "/team/lillian-zhang.webp" },
-  { name: "Anaar Layla Teja", role: "Sponsorship Lead", group: "operations", subsystems: ["operations"], image: "/team/anaar-layla-teja.webp" },
-  { name: "Evelyn Champagne", role: "Media Lead", group: "operations", subsystems: ["operations"], image: "/team/evelyn-champagne.webp" },
-  { name: "Jade Liu", role: "Procurement Lead", group: "operations", subsystems: ["operations"], image: "/team/jade-liu.webp" },
+  { name: "Lilian Yang", role: "Sponsorship Lead", group: "operations", subsystems: ["operations"], image: "/team/lilian-yang.webp", linkedin: "https://www.linkedin.com/in/lilian-m-yang/" },
+  { name: "Anaar Layla Teja", role: "Sponsorship Lead", group: "operations", subsystems: ["operations"], image: "/team/anaar-layla-teja.webp", linkedin: "https://www.linkedin.com/in/anaarlayla/" },
+  { name: "Evelyne Champagne", role: "Media Lead", group: "operations", subsystems: ["operations"], image: "/team/evelyne-champagne.webp", linkedin: "https://www.linkedin.com/in/evelyne-champagne/" },
+  { name: "Jade Liu", role: "Procurement Lead", group: "operations", subsystems: ["operations"], image: "/team/jade-liu.webp", linkedin: "https://www.linkedin.com/in/jade-liu-331305249/" },
   { name: "Naomi LaFleur", role: "Internal Affairs Lead", group: "operations", subsystems: ["operations"], image: "/team/naomi.webp", linkedin: "https://www.linkedin.com/in/naomilafleur/" },
 ];
 
