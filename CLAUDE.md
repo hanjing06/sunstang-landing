@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Public site for Western Sunstang, a student solar car team. Goals: community engagement, sponsorship, and onboarding students to every subteam. Leadership turns over every season, so the repo is built so that **routine updates only touch `/content` and `/public`**, never page code.
 
-Stack: Next.js 16 (App Router, all routes static), React 19, TypeScript, Tailwind CSS v4, Motion (`motion/react`), Three.js (home intro only, loaded on demand).
+Stack: Next.js 16 (App Router, all routes static), React 19, TypeScript, Tailwind CSS v4, Motion (`motion/react`), GSAP + ScrollTrigger (home scroll story), Three.js (home intro and the subteam ring, loaded on demand).
 
 ## Commands
 
@@ -30,7 +30,7 @@ Content and presentation are split on purpose:
 
 - `content/` — **all** editable data as typed TS: `site.ts` (season, links, stats), `leads.ts` (roster), `sponsors.ts` (sponsors, tiers, packages), `subsystems/<slug>.ts` (one file per subteam). Shapes live in `content/types.ts`.
 - `app/` — routes that only read from `content/`. `app/subsystems/[slug]` is generated from `content/subsystems/index.ts` via `generateStaticParams` with `dynamicParams = false`, so a subsystem page exists iff it is in that list. `sitemap.ts` is derived the same way.
-- `components/` — presentational pieces grouped by area (`layout`, `ui`, `subsystem`, `people`). Server components by default; only `navbar`, `scroll-damper`, `page-transition`, `reveal`, `intro`, `sponsor-carousel` and `sponsor-form` are client components.
+- `components/` — presentational pieces grouped by area (`layout`, `ui`, `subsystem`, `people`). Server components by default; only `navbar`, `scroll-damper`, `page-transition`, `reveal`, `intro`, `team-story`, `subteam-ring`, `sponsor-carousel` and `sponsor-form` are client components.
 - Leads link to subsystem pages through `Lead.subsystems` (slugs); `leadsFor(slug)` in `content/leads.ts` drives the "Meet the leads" section on each subsystem page.
 - **3D:** never generate procedural or placeholder models. Only show a real CAD export from the team, as a `.glb` in `public/models/` (export steps are in `public/models/CLAUDE.md`).
 - **Home intro ("Loading Icarus"):** `components/intro/` with config in `content/intro.ts`. It is off while `intro.model` is null. An inline script in `app/layout.tsx` decides before first paint whether it plays (home page, first visit this session, motion allowed). The intro builds the CAD part by part, drives it at the camera, and floods into the hero through the headlights.
@@ -50,6 +50,7 @@ The look is deliberate. Keep to these rules unless the user changes them:
   - Hover lives in Tailwind's hover-guarded variants.
   - Photos use the `.photo` outline class.
   - Scroll reveals are a single 400ms, 12px rise.
+  - The home page is becoming a scroll story told in chapters (GSAP ScrollTrigger: pinned, scrubbed scenes; server HTML is the final state; reduced motion gets the static layout). Build one chapter at a time and check it with the user.
 
 ## Conventions
 

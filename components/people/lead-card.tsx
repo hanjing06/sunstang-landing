@@ -10,30 +10,42 @@ function initials(name: string) {
 
 /**
  * Portrait + caption. No card chrome — the photo is the object.
- * The role links to the lead's subteam page when they have one. The LinkedIn
- * link sits at the bottom, so it lines up across a row even when names wrap.
+ * The photo links to the lead's LinkedIn when set; the role links to their
+ * subteam page when they have one.
  */
 export default function LeadCard({ lead, priority = false, delay = 0 }: { lead: Lead; priority?: boolean; delay?: number }) {
   const team = (lead.subsystems ?? []).map(getSubsystem).find((s) => s !== undefined);
 
+  const photo = lead.image ? (
+    <Image
+      src={lead.image}
+      alt={`Portrait of ${lead.name}`}
+      fill
+      priority={priority}
+      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+      className="photo object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
+    />
+  ) : (
+    <div aria-hidden="true" className="display flex h-full items-center justify-center text-8xl text-sun motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]">
+      {initials(lead.name)}
+    </div>
+  );
+
   return (
     <Reveal as="article" delay={delay} className="flex h-full flex-col">
-      <div className="relative aspect-[3/4] overflow-hidden bg-ink">
-        {lead.image ? (
-          <Image
-            src={lead.image}
-            alt={`Portrait of ${lead.name}`}
-            fill
-            priority={priority}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="photo object-cover"
-          />
-        ) : (
-          <div aria-hidden="true" className="display flex h-full items-center justify-center text-8xl text-sun">
-            {initials(lead.name)}
-          </div>
-        )}
-      </div>
+      {lead.linkedin ? (
+        <a
+          href={lead.linkedin}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`LinkedIn profile of ${lead.name} (opens in a new tab)`}
+          className="group relative block aspect-[3/4] overflow-hidden bg-ink"
+        >
+          {photo}
+        </a>
+      ) : (
+        <div className="relative aspect-[3/4] overflow-hidden bg-ink">{photo}</div>
+      )}
       <h3 className="display mt-4 text-xl lg:text-3xl">{lead.name}</h3>
       <p className="mt-1 text-sm text-muted">
         {team ? (
@@ -47,18 +59,6 @@ export default function LeadCard({ lead, priority = false, delay = 0 }: { lead: 
           lead.role
         )}
       </p>
-      {lead.linkedin && (
-        <div className="mt-auto pt-1 text-sm font-semibold">
-          <a
-            href={lead.linkedin}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 transition-colors duration-150 hover:text-purple"
-          >
-            LinkedIn<span className="sr-only"> profile of {lead.name} (opens in a new tab)</span>
-          </a>
-        </div>
-      )}
     </Reveal>
   );
 }

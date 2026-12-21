@@ -123,6 +123,93 @@ h2.display {
   }
 }
 
+/*
+ * Home hero kinetic type (components/home/hero.tsx). Every element's resting style is its final
+ * state, so with no animation (reduced motion) the hero is simply complete. Timings come in as
+ * --d / --in / --out custom properties.
+ */
+.kh-line {
+  display: block;
+  overflow: hidden;
+  /* Room for the caps above the tight 0.8 line box, without changing the layout. */
+  padding-top: 0.12em;
+  margin-top: -0.12em;
+}
+
+.kh-rise {
+  display: block;
+  animation: kh-rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
+}
+
+@keyframes kh-rise {
+  from { transform: translateY(110%); }
+}
+
+.kh-charge {
+  animation: kh-charge 1.1s cubic-bezier(0.65, 0, 0.35, 1) 1.1s both;
+}
+
+@keyframes kh-charge {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.kh-fade {
+  animation: kh-fade 0.4s ease-out var(--d, 0s) both;
+}
+
+@keyframes kh-fade {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* All roll entries share one grid cell, so the box is as wide as the longest name. */
+.kh-roll {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.kh-roll > * {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.kh-roll-step {
+  transform: translateY(-110%);
+  animation:
+    kh-roll-in var(--in-d) cubic-bezier(0.33, 1, 0.68, 1) var(--in) both,
+    kh-roll-out var(--out-d) cubic-bezier(0.33, 1, 0.68, 1) var(--out) forwards;
+}
+
+/* Same curve and duration as the name leaving, so the two move as one reel. */
+.kh-roll-land {
+  animation: kh-roll-in var(--in-d) cubic-bezier(0.33, 1, 0.68, 1) var(--in) both;
+}
+
+@keyframes kh-roll-in {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes kh-roll-out {
+  from { transform: translateY(0); }
+  to { transform: translateY(-110%); }
+}
+
+/* Hold the hero while the Icarus intro covers it; it plays as the intro floods out. */
+html[data-intro="play"] .kinetic-hero * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-hero * {
+    animation: none !important;
+  }
+
+  .kh-roll-step {
+    display: none;
+  }
+}
+
 /* Home intro: hidden unless the inline gate in layout.tsx said "play". */
 .intro-overlay {
   display: none;

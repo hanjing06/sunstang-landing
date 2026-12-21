@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import LeadCard from "@/components/people/lead-card";
 import DesignFeature from "@/components/subsystem/design-feature";
 import Timeline from "@/components/subsystem/timeline";
+import ZoomLanding from "@/components/subsystem/zoom-landing";
 import ButtonLink from "@/components/ui/button-link";
 import PageHero from "@/components/ui/page-hero";
 import { Section, SectionHeader } from "@/components/ui/section";
@@ -52,6 +53,7 @@ export default async function SubsystemPage({ params }: PageProps<"/subsystems/[
 
       <figure className="relative h-[60vh] min-h-[360px] bg-ink">
         <Image src={s.image} alt={s.imageAlt} fill priority sizes="100vw" className="object-cover" />
+        <ZoomLanding />
       </figure>
 
       {/* What we own */}

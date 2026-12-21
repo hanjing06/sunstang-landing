@@ -30,10 +30,34 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // Slide away while scrolling down, come back on any scroll up (and at the top of the page).
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y < 72) setAway(false);
+        else if (y > last + 4) setAway(true);
+        else if (y < last - 4) setAway(false);
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line-dark bg-espresso text-paper">
+    <header
+      className={`sticky top-0 z-50 border-b border-line-dark bg-espresso text-paper transition-[translate] duration-300 ease-out [html[data-nav=hidden]_&:not(:focus-within)]:-translate-y-full ${away && !open ? "[&:not(:focus-within)]:-translate-y-full" : ""}`}
+    >
       <nav
         aria-label="Primary"
         className="mx-auto grid h-[4.5rem] max-w-[90rem] grid-cols-[auto_1fr_auto] items-center gap-6 px-4 sm:px-6"
