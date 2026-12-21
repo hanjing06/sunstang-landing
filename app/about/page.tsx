@@ -5,11 +5,13 @@ import { Section, SectionHeader } from "@/components/ui/section";
 import { stagger } from "@/components/ui/stagger";
 import { leadGroups, leads } from "@/content/leads";
 import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Team",
-  description: `Meet the ${site.season} student leads of Western Sunstang.`,
-};
+  description: `Meet the ${site.season} student leads of Western Sunstang, the solar car team at Western University in London, Ontario.`,
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

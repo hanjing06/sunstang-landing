@@ -7,11 +7,13 @@ import Reveal from "@/components/ui/reveal";
 import { stagger } from "@/components/ui/stagger";
 import { site } from "@/content/site";
 import { divisions, subsystems } from "@/content/subsystems";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Join",
-  description: "How Western students can join Sunstang, and what each subteam does.",
-};
+  description: "Join Western Sunstang, Western University's solar car team. Any Western student can join: pick a subteam, pay the team fee and start building a solar car.",
+  path: "/join",
+});
 
 // TODO(internal affairs): keep these steps matched to the current process.
 const steps = [

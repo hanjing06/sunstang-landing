@@ -14,6 +14,7 @@ import { stagger } from "@/components/ui/stagger";
 import { leadsFor } from "@/content/leads";
 import { site } from "@/content/site";
 import { divisions, getSubsystem, subsystems } from "@/content/subsystems";
+import { pageMetadata } from "@/lib/seo";
 
 // One static page per entry in content/subsystems/index.ts.
 export function generateStaticParams() {
@@ -25,7 +26,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: PageProps<"/subsystems/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const s = getSubsystem(slug);
-  return s ? { title: s.name, description: s.tagline } : {};
+  return s ? pageMetadata({ title: `${s.name} subteam`, description: `${s.tagline} ${s.name} is one of the Western Sunstang solar car subteams.`, path: `/subsystems/${s.slug}` }) : {};
 }
 
 export default async function SubsystemPage({ params }: PageProps<"/subsystems/[slug]">) {

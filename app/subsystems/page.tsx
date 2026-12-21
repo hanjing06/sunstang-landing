@@ -4,11 +4,13 @@ import PageHero from "@/components/ui/page-hero";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { divisions, subsystems } from "@/content/subsystems";
 import type { Division } from "@/content/types";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Subsystems",
-  description: "Every Sunstang subteam: what it builds, its goals and its timeline for the season.",
-};
+  description: "Every Western Sunstang subteam, from solar array and battery pack to aerodynamics and operations: what each builds, its goals and its timeline for the season.",
+  path: "/subsystems",
+});
 
 const order: Division[] = ["electrical", "mechanical", "operations"];
 

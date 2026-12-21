@@ -10,11 +10,13 @@ import { Section, SectionHeader } from "@/components/ui/section";
 import { stagger } from "@/components/ui/stagger";
 import { site } from "@/content/site";
 import { packages, sponsors, tierInfo, tierOrder, waysToGive } from "@/content/sponsors";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Sponsors",
-  description: "The partners behind Western Sunstang, and how your company can support the next car.",
-};
+  description: "The partners behind Western Sunstang, Western University's student solar car team, and how your company can sponsor the next car and meet its engineers.",
+  path: "/sponsors",
+});
 
 export default function SponsorsPage() {
   const email = site.links.sponsorshipEmail;

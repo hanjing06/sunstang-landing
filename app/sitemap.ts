@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { subsystems } from "@/content/subsystems";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { siteUrl } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = ["", "/subsystems", "/about", "/sponsors", "/join"];
