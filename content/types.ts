@@ -92,7 +92,16 @@ export type HistoryStop = {
   result: string;
   /** Two or three sentences on how it went. */
   story: string;
-  /** Background photo from that place, path in /public. Landscape, about 1600px wide. */
-  photo: string;
-  photoAlt: string;
+  /** The car the team raced that year. */
+  car: HistoryCar;
+};
+
+/** A car on the history course. The icon is a side view the car on the course swaps to at that stop. */
+export type HistoryCar = {
+  name: string;
+  /**
+   * Side-view icon, path in /public (SVG preferred, facing right, about 4:1, transparent background).
+   * null shows the placeholder silhouette with the year on it.
+   */
+  icon: string | null;
 };
