@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
   Copy conventions (edit in app/page.tsx):
     |        splits the copy into beats, one full-screen title card each
-    *word*   a keyword: it punches in from a zoom, whatever the card's style
+    *word*   a keyword: on the last card it is the word that rushes the camera
   Both are stripped for screen readers and for the plain paragraph.
 
   The stage pins; each scroll step snaps to the next card. Cards alternate between rising and
@@ -32,6 +32,9 @@ type Style = "rise" | "track" | "slide" | "split" | "chars" | "zoom";
 /** Entrance per card, in order, repeating. The last card always rises, then runs the finale.
  *  "track", "split", "chars" and "zoom" are also implemented below if you want more variety. */
 const STYLES: Style[] = ["rise", "slide"];
+/** Word entrance: duration and offset between words, in beats. */
+const ENTER = 0.32;
+const STAGGER = 0.05;
 /** Scroll distance per beat, in viewport heights. */
 const BEAT_VH = 0.6;
 /** Extra beats of scroll for the finale's exit. */
@@ -116,6 +119,7 @@ export default function ManifestoFilm({ copy }: { copy: string }) {
         gsap.set(el.querySelectorAll(".mf-line"), { scale: 1, autoAlpha: 1, letterSpacing: "-0.01em" });
         gsap.set(el.querySelectorAll(".mf-in"), { xPercent: 0, yPercent: 110, scale: 1, autoAlpha: 1 });
         gsap.set(el.querySelectorAll(".mf-ch"), { yPercent: 110 });
+        gsap.set(el.querySelectorAll(".mf-mask"), { scale: 1, autoAlpha: 1 });
 
         const rest = { xPercent: 0, yPercent: 0, scale: 1, autoAlpha: 1 };
 
@@ -123,7 +127,6 @@ export default function ManifestoFilm({ copy }: { copy: string }) {
           const line = card.querySelector<HTMLElement>(".mf-line")!;
           const parts = Array.from(card.querySelectorAll<HTMLElement>(".mf-in"));
           const keys = parts.filter((p) => p.dataset.key === "1");
-          const plainParts = parts.filter((p) => p.dataset.key !== "1");
           const style = card.dataset.style as Style;
           const finale = i === cards.length - 1;
           const t = i;
@@ -136,26 +139,21 @@ export default function ManifestoFilm({ copy }: { copy: string }) {
           // Camera: a slow push in through the beat.
           tl.fromTo(card, { scale: 0.94 }, { scale: 1.06, duration: 1, ease: "none" }, t);
 
-          // Keywords punch in from a zoom in every style.
-          keys.forEach((p, j) => {
-            tl.fromTo(p, { ...rest, scale: 2.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.34, ease: "back.out(2.8)" }, t + 0.16 + j * 0.05);
-          });
-
           // Entrances.
           switch (style) {
             case "rise":
-              plainParts.forEach((p, j) => tl.fromTo(p, { ...rest, yPercent: 110 }, { yPercent: 0, duration: 0.32, ease: "expo.out" }, t + j * 0.05));
+              parts.forEach((p, j) => tl.fromTo(p, { ...rest, yPercent: 110 }, { yPercent: 0, duration: ENTER, ease: "expo.out" }, t + j * STAGGER));
               break;
             case "slide":
-              plainParts.forEach((p, j) => tl.fromTo(p, { ...rest, xPercent: -105 }, { xPercent: 0, duration: 0.32, ease: "expo.out" }, t + j * 0.05));
+              parts.forEach((p, j) => tl.fromTo(p, { ...rest, xPercent: -105 }, { xPercent: 0, duration: ENTER, ease: "expo.out" }, t + j * STAGGER));
               break;
             case "split":
-              plainParts.forEach((p, j) =>
-                tl.fromTo(p, { ...rest, yPercent: j % 2 ? 110 : -110 }, { yPercent: 0, duration: 0.34, ease: "expo.out" }, t + 0.02 * j),
+              parts.forEach((p, j) =>
+                tl.fromTo(p, { ...rest, yPercent: j % 2 ? 110 : -110 }, { yPercent: 0, duration: ENTER, ease: "expo.out" }, t + j * STAGGER),
               );
               break;
             case "chars":
-              plainParts.forEach((p) => tl.set(p, rest, t));
+              parts.forEach((p) => tl.set(p, rest, t));
               tl.fromTo(
                 card.querySelectorAll(".mf-ch"),
                 { yPercent: 110 },
@@ -164,21 +162,23 @@ export default function ManifestoFilm({ copy }: { copy: string }) {
               );
               break;
             case "track":
-              plainParts.forEach((p) => tl.set(p, rest, t));
+              parts.forEach((p) => tl.set(p, rest, t));
               tl.fromTo(line, { letterSpacing: "0.55em", autoAlpha: 0 }, { letterSpacing: "-0.01em", autoAlpha: 1, duration: 0.45, ease: "expo.out" }, t);
               break;
             case "zoom":
-              plainParts.forEach((p) => tl.set(p, rest, t));
+              parts.forEach((p) => tl.set(p, rest, t));
               tl.fromTo(line, { scale: 3.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.4, ease: "expo.out" }, t);
               break;
           }
-          tl.addLabel(`beat-${i}`, t + 0.5);
+          // Snap to the moment every word has landed, so a card always rests fully aligned.
+          tl.addLabel(`beat-${i}`, t + Math.max(0.5, (parts.length - 1) * STAGGER + ENTER + 0.04));
 
           if (finale) {
             // The other words drop away, then the keyword rushes the camera and clears the screen.
-            plainParts.forEach((p, j) => tl.fromTo(p, { yPercent: 0 }, { yPercent: 110, duration: 0.25, ease: "expo.in" }, outAt + j * 0.03));
+            // The rush scales the keyword's mask with it, so the mask never clips it.
             const hero = keys[keys.length - 1] ?? parts[parts.length - 1];
-            tl.fromTo(hero, { scale: 1, autoAlpha: 1 }, { scale: 9, autoAlpha: 0, duration: 0.6, ease: "expo.in", transformOrigin: "50% 55%" }, outAt + 0.12);
+            parts.filter((p) => p !== hero).forEach((p, j) => tl.fromTo(p, { yPercent: 0 }, { yPercent: 110, duration: 0.25, ease: "expo.in" }, outAt + j * 0.03));
+            tl.fromTo(hero.parentElement, { scale: 1, autoAlpha: 1 }, { scale: 9, autoAlpha: 0, duration: 0.6, ease: "expo.in", transformOrigin: "50% 55%" }, outAt + 0.12);
             tl.set(card, { autoAlpha: 0 }, outAt + 0.75);
             tl.to({}, { duration: 0.1 }, outAt + 0.75);
             return;
@@ -197,7 +197,6 @@ export default function ManifestoFilm({ copy }: { copy: string }) {
               break;
             case "chars":
               tl.fromTo(card.querySelectorAll(".mf-ch"), { yPercent: 0 }, { yPercent: -110, duration: 0.22, ease: "expo.in", stagger: 0.006 }, outAt);
-              keys.forEach((p) => tl.fromTo(p, { yPercent: 0 }, { yPercent: -110, duration: 0.22, ease: "expo.in" }, outAt + 0.08));
               break;
             case "track":
               tl.fromTo(line, { letterSpacing: "-0.01em", autoAlpha: 1 }, { letterSpacing: "0.3em", autoAlpha: 0, duration: 0.26, ease: "expo.in" }, outAt);
@@ -228,10 +227,10 @@ export default function ManifestoFilm({ copy }: { copy: string }) {
               <div className="mf-line display whitespace-nowrap text-center leading-[0.95]">
                 {beat.map((w, j) => (
                   <span key={j}>
-                    {/* Words wipe through a mask; keywords zoom, so theirs doesn't clip. */}
-                    <span className={`inline-block pb-[0.08em] align-bottom ${w.key ? "" : "overflow-hidden"}`}>
-                      <span data-key={w.key ? "1" : "0"} className={`mf-in inline-block origin-bottom ${w.key ? "font-semibold" : ""}`}>
-                        {style === "chars" && !w.key
+                    {/* Every word, keywords included, wipes through the same mask, so all sit on one baseline. */}
+                    <span className="mf-mask inline-block overflow-hidden pb-[0.08em] align-bottom">
+                      <span data-key={w.key ? "1" : "0"} className="mf-in inline-block origin-bottom">
+                        {style === "chars"
                           ? Array.from(w.text, (ch, k) => (
                               <span key={k} className="mf-ch inline-block">
                                 {ch}
