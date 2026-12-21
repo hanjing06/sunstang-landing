@@ -76,3 +76,23 @@ export type Sponsor = {
   logo?: string;
   url?: string;
 };
+
+/** One stop on the home page's "Built to compete." road trip (content/history.ts). */
+export type HistoryStop = {
+  /** Shown big on the sign and in the year counter, e.g. "2024". */
+  year: string;
+  /** Event name on the sign's top line. */
+  event: string;
+  city: string;
+  /** Region and/or country, e.g. "Kansas, USA". */
+  country: string;
+  /** Free text, e.g. "July 1–6". */
+  dates: string;
+  /** One short line, e.g. "4th overall" or "Finished the route". */
+  result: string;
+  /** Two or three sentences on how it went. */
+  story: string;
+  /** Background photo from that place, path in /public. Landscape, about 1600px wide. */
+  photo: string;
+  photoAlt: string;
+};

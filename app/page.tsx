@@ -1,12 +1,13 @@
 import Hero from "@/components/home/hero";
+import HistoryRoad from "@/components/home/history-road";
 import ManifestoFilm from "@/components/home/manifesto-film";
 import SubteamRing from "@/components/home/subteam-ring";
 import TeamStory from "@/components/home/team-story";
 import ButtonLink from "@/components/ui/button-link";
 import Marquee from "@/components/ui/marquee";
 import Reveal from "@/components/ui/reveal";
-import { Section, SectionHeader } from "@/components/ui/section";
-import { stagger } from "@/components/ui/stagger";
+import { Section } from "@/components/ui/section";
+import { history, nextStop } from "@/content/history";
 import { site } from "@/content/site";
 import { sponsors } from "@/content/sponsors";
 import { subsystems } from "@/content/subsystems";
@@ -26,21 +27,10 @@ export default function HomePage() {
       {/* 3 — Scroll story: a ring of subteam photos you stand inside, turned one subteam per scroll step */}
       <SubteamRing subsystems={subsystems} />
 
-      {/* 5 — Competitions */}
-      <Section tone="dark" labelledBy="race-title" sketch="start">
-        <SectionHeader id="race-title" tone="dark" title="Built to compete." />
-        <div className="grid md:grid-cols-2">
-          {site.competitions.map((c, i) => (
-            <Reveal as="article" key={c.short} delay={stagger(i, 2)} className={`border-t border-line-dark py-10 ${i === 1 ? "md:border-s md:ps-12" : "md:pe-12"}`}>
-              <p aria-hidden="true" className="display text-[9rem] text-sun md:text-[7rem] lg:text-[9rem] 2xl:text-[12rem]">{c.short}</p>
-              <h3 className="mt-6 text-2xl font-semibold">{c.name}</h3>
-              <p className="mt-3 max-w-md leading-relaxed text-muted-dark">{c.blurb}</p>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
+      {/* 4 — Scroll story: the history of Sunstang as a road trip, one road sign per stop */}
+      <HistoryRoad stops={history} next={nextStop} competitions={site.competitions} />
 
-      {/* 6 — Sponsors: ticker + the ask */}
+      {/* 5 — Sponsors: ticker + the ask */}
       <section aria-labelledby="partner-title" className="bg-sun py-20 text-ink md:py-32">
         <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
           <Reveal>
@@ -62,7 +52,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7 — Join */}
+      {/* 6 — Join */}
       <Section tone="dark" labelledBy="join-title" sketch="end">
         <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <Reveal>
