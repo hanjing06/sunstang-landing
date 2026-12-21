@@ -94,6 +94,11 @@ export type HistoryStop = {
   story: string;
   /** The car the team raced that year. */
   car: HistoryCar;
+  /**
+   * License plates from that event (SVGs in /public/history/plates/), shown hung like on the
+   * workshop wall as the stop's location marker. Empty: the yellow road sign shows instead.
+   */
+  plates: { src: string; alt: string }[];
 };
 
 /** A car on the history course. The icon is a side view the car on the course swaps to at that stop. */

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" role="img" aria-label="Colorado Sunrayce plate, number 13, 1997">
+  <title>Colorado Sunrayce plate, number 13, 1997</title>
+  <rect x="1" y="1" width="298" height="148" rx="12" fill="oklch(0.47 0.11 160)" stroke="oklch(0.35 0 0)" stroke-width="2"/>
+  <rect x="7" y="7" width="286" height="136" rx="8" fill="none" stroke="oklch(0.97 0 0)" stroke-width="2.5"/>
+  <path d="M8 40 L40 22 L58 33 L86 16 L112 34 L140 20 L170 36 L198 18 L226 32 L252 20 L292 38 L292 8 L8 8 Z" fill="oklch(0.97 0 0)"/>
+  <text x="290" y="30" text-anchor="end" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="13" fill="oklch(0.42 0.1 160)">1997</text>
+  <g transform="translate(46 78)">
+    <g stroke="oklch(0.86 0.16 92)" stroke-width="2.8" stroke-linecap="round"><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(-90)"/><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(-68)"/><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(-46)"/><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(-24)"/><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(-2)"/><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(20)"/><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(42)"/><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(64)"/><line x1="0" y1="-13.8" x2="0" y2="-21.2" transform="rotate(86)"/></g>
+    <circle r="11.2" fill="oklch(0.86 0.16 92)"/>
+    <text x="16.2" y="7.5" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-style="italic" font-size="20" fill="oklch(0.55 0.21 27)">Sunrayce</text>
+  </g>
+  <text x="252" y="112" text-anchor="end" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="82" fill="oklch(0.97 0 0)">13</text>
+  <text x="150" y="134" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="20" letter-spacing="4" fill="oklch(0.97 0 0)">COLORADO</text>
+  <g fill="oklch(0.92 0 0)" stroke="oklch(0.45 0 0)" stroke-width="1.5">
+    <circle cx="74" cy="12" r="4.5"/><circle cx="226" cy="12" r="4.5"/>
+    <circle cx="74" cy="138" r="4.5"/><circle cx="226" cy="138" r="4.5"/>
+  </g>
+</svg>

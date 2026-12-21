@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" role="img" aria-label="Northern Territory plate T 97-663, Outback Australia">
+  <title>Northern Territory plate T 97-663, Outback Australia</title>
+  <rect x="1" y="1" width="298" height="148" rx="12" fill="oklch(0.98 0 0)" stroke="oklch(0.35 0 0)" stroke-width="2"/>
+  <rect x="7" y="7" width="286" height="136" rx="8" fill="none" stroke="oklch(0.55 0.17 35)" stroke-width="3"/>
+  <text x="22" y="40" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="26" fill="oklch(0.55 0.17 35)">T</text>
+  <rect x="18" y="54" width="34" height="40" rx="3" fill="oklch(0.62 0.14 150)"/>
+  <rect x="24" y="60" width="22" height="16" fill="oklch(0.98 0 0)"/>
+  <text x="35" y="73" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="12" fill="oklch(0.45 0.12 150)">NT</text>
+  <text x="68" y="104" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="76" textLength="88" lengthAdjust="spacingAndGlyphs" fill="oklch(0.55 0.17 35)">97</text>
+  <circle cx="166" cy="78" r="5" fill="oklch(0.55 0.17 35)"/>
+  <text x="178" y="104" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="76" textLength="106" lengthAdjust="spacingAndGlyphs" fill="oklch(0.55 0.17 35)">663</text>
+  <text x="150" y="134" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="2" fill="oklch(0.55 0.17 35)">NT-OUTBACK AUSTRALIA</text>
+  <g fill="oklch(0.92 0 0)" stroke="oklch(0.45 0 0)" stroke-width="1.5">
+    <circle cx="74" cy="12" r="4.5"/><circle cx="226" cy="12" r="4.5"/>
+    <circle cx="74" cy="138" r="4.5"/><circle cx="226" cy="138" r="4.5"/>
+  </g>
+</svg>

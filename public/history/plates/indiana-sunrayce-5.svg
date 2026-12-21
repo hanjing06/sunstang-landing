@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" role="img" aria-label="Indiana Sunrayce 97 plate, number 5">
+  <title>Indiana Sunrayce 97 plate, number 5</title>
+  <rect x="1" y="1" width="298" height="148" rx="12" fill="oklch(0.98 0 0)" stroke="oklch(0.35 0 0)" stroke-width="2"/>
+  <rect x="7" y="7" width="286" height="136" rx="8" fill="none" stroke="oklch(0.42 0.15 262)" stroke-width="2.5"/>
+  <text x="150" y="34" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="24" letter-spacing="3" fill="oklch(0.42 0.15 262)">INDIANA</text>
+  <text x="282" y="32" text-anchor="end" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="17" fill="oklch(0.42 0.15 262)">97</text>
+  <g transform="translate(46 70)">
+    <g stroke="oklch(0.86 0.16 92)" stroke-width="2.2" stroke-linecap="round"><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(-90)"/><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(-68)"/><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(-46)"/><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(-24)"/><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(-2)"/><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(20)"/><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(42)"/><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(64)"/><line x1="0" y1="-11.0" x2="0" y2="-17.0" transform="rotate(86)"/></g>
+    <circle r="9.0" fill="oklch(0.86 0.16 92)"/>
+    <text x="13.0" y="6.0" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-style="italic" font-size="1" fill="oklch(0.55 0.21 27)"></text>
+  </g>
+  <path d="M22 98 C 30 88 56 86 74 96 L 74 100 L 22 100 Z" fill="oklch(0.42 0.15 262)"/>
+  <circle cx="32" cy="102" r="4" fill="oklch(0.25 0 0)"/><circle cx="64" cy="102" r="4" fill="oklch(0.25 0 0)"/>
+  <text x="175" y="108" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="72" fill="oklch(0.42 0.15 262)">5</text>
+  <text x="150" y="134" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-style="italic" font-size="18" fill="oklch(0.42 0.15 262)">Sunrayce 97</text>
+  <g fill="oklch(0.92 0 0)" stroke="oklch(0.45 0 0)" stroke-width="1.5">
+    <circle cx="74" cy="12" r="4.5"/><circle cx="226" cy="12" r="4.5"/>
+    <circle cx="74" cy="138" r="4.5"/><circle cx="226" cy="138" r="4.5"/>
+  </g>
+</svg>

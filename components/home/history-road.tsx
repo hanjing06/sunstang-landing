@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -15,8 +16,8 @@ gsap.registerPlugin(useGSAP);
   the timeline. The page itself scrolls past normally.
 
   Everything moves on one paused timeline (`drive`, one second per stop), so it always agrees:
-    - the stop panels slide sideways: each stop's yellow road sign (year, event, place, dates)
-      and the story of how it went;
+    - the stop panels slide sideways: each stop's license plates from the workshop wall as its
+      location marker (or a yellow road sign where there are none), and the story of how it went;
     - the car rides the timeline itself, inside a small window onto an SVG landscape: far
       mountains, near hills, the sun and the road's centre line scroll past at different speeds.
       As the car passes a stop its icon pops over to the car raced that year.
@@ -96,6 +97,31 @@ function Sign({ children }: { children: ReactNode }) {
   return (
     <div className="hr-sign w-[min(100%,30rem)] shrink-0 origin-bottom rounded-[0.7rem] bg-sun p-1.5 text-ink">
       <div className="rounded-[0.45rem] border-[3px] border-ink px-5 py-4 md:px-6 md:py-5">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * A stop's location marker: its license plates from the workshop wall, hung slightly askew and
+ * overlapping like they are there, with the place captioned underneath.
+ */
+function Plates({ stop }: { stop: HistoryStop }) {
+  const [first, ...rest] = stop.plates;
+  return (
+    <div className="hr-sign w-[min(100%,30rem)] shrink-0 origin-top">
+      <div>
+        <Image src={first.src} alt={first.alt} width={300} height={150} unoptimized className="relative z-10 w-[76%] -rotate-2" />
+        {rest.map((p, i) => (
+          <Image key={p.src} src={p.src} alt={p.alt} width={300} height={150} unoptimized className={`-mt-[12%] ms-auto block w-[62%] ${i % 2 ? "-rotate-1" : "rotate-3"}`} />
+        ))}
+      </div>
+      <h3 className="display mt-5 text-3xl leading-[0.9] md:text-5xl">{stop.city}</h3>
+      <p className="mt-2 font-medium text-paper/80 md:text-lg">
+        {stop.event} · {stop.country}
+      </p>
+      <p className="mt-1 text-sm tabular-nums text-paper/60">
+        {stop.year} · {stop.dates}
+      </p>
     </div>
   );
 }
@@ -293,6 +319,9 @@ export default function HistoryRoad({
               <Panel
                 key={i}
                 sign={
+                  s.plates.length ? (
+                    <Plates stop={s} />
+                  ) : (
                   <Sign>
                     <p className="flex items-center justify-between gap-4 text-sm font-semibold uppercase tracking-[0.08em]">
                       {s.event}
@@ -305,6 +334,7 @@ export default function HistoryRoad({
                       <span className="text-sm font-medium">{s.dates}</span>
                     </div>
                   </Sign>
+                  )
                 }
                 story={
                   <>

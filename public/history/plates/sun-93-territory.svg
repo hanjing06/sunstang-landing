@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" role="img" aria-label="SUN 93 Northern Territory World Solar Challenge 1993 plate">
+  <title>SUN 93 Northern Territory World Solar Challenge 1993 plate</title>
+  <rect x="1" y="1" width="298" height="148" rx="12" fill="oklch(0.97 0.01 90)" stroke="oklch(0.35 0 0)" stroke-width="2"/>
+  <rect x="7" y="7" width="286" height="136" rx="8" fill="none" stroke="oklch(0.45 0.1 155)" stroke-width="3"/>
+  <text x="150" y="30" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="13" letter-spacing="1.5" fill="oklch(0.45 0.1 155)">NORTHERN TERRITORY · WORLD SOLAR CHALLENGE 1993</text>
+  <text x="128" y="110" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="76" letter-spacing="1" fill="oklch(0.78 0.16 85)" stroke="oklch(0.35 0.08 155)" stroke-width="3" paint-order="stroke">SUN·93</text>
+  <rect x="246" y="48" width="36" height="64" rx="3" fill="oklch(0.62 0.14 150)"/>
+  <path d="M252 58h24M252 70h24M252 82h24M252 94h24M264 52v54" stroke="oklch(0.98 0 0)" stroke-width="2"/>
+  <text x="150" y="134" text-anchor="middle" font-family="'Arial Narrow','Roboto Condensed','Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="700" font-size="13" letter-spacing="2" fill="oklch(0.45 0.1 155)">NORTHERN TERRITORY</text>
+  <g fill="oklch(0.92 0 0)" stroke="oklch(0.45 0 0)" stroke-width="1.5">
+    <circle cx="74" cy="12" r="4.5"/><circle cx="226" cy="12" r="4.5"/>
+    <circle cx="74" cy="138" r="4.5"/><circle cx="226" cy="138" r="4.5"/>
+  </g>
+</svg>
