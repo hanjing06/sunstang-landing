@@ -2,40 +2,43 @@
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import gsap from "gsap";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { HistoryCar, HistoryStop } from "@/content/types";
 
-gsap.registerPlugin(MotionPathPlugin, ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP);
 
 /*
   Chapter 3 of the home scroll story: "Built to compete.", the history of Sunstang as a road trip.
 
-  One screen, not scroll-driven: the route along the top is the timeline, and clicking a year (or
-  prev/next, arrow keys on the route, or a swipe) drives there, taking longer for stops further
-  away. The page itself scrolls past normally.
+  One screen, not scroll-driven. You move through it chronologically by swiping left or right
+  (touch, trackpad or mouse drag), by clicking a year on the timeline, or with the arrow keys on
+  the timeline. The page itself scrolls past normally.
 
-  Two things move together on one paused timeline (`drive`), so they always agree:
-    - the panels slide sideways: each stop's yellow road sign (year, event, place, dates) and the
-      story of how it went;
-    - an SVG course along the bottom: a winding road with a marker per stop, and the car driving it
-      (GSAP MotionPath). As the car passes a stop its icon pops over to the car raced that year.
-  The road draws itself on the first time the chapter scrolls into view.
+  Everything moves on one paused timeline (`drive`, one second per stop), so it always agrees:
+    - the stop panels slide sideways: each stop's yellow road sign (year, event, place, dates)
+      and the story of how it went;
+    - the car rides the timeline itself, inside a small window onto an SVG landscape: far
+      mountains, near hills, the sun and the road's centre line scroll past at different speeds.
+      As the car passes a stop its icon pops over to the car raced that year.
 
   Car icons come from content/history.ts (`car.icon`, a side view facing right). Until one is set,
   a placeholder silhouette with the year on it stands in.
 
   One set of markup serves both modes. Without JS or with reduced motion it is a plain vertical
-  stack of the panels, with no route or course; the film adds .hr-film to the stage.
+  stack of the panels, with no timeline; the film adds .hr-film to the stage.
 */
 
 type Competition = { name: string; short: string; blurb: string };
 
-/** The course, in a 1000 × 200 box. Stops sit at even distances along it. */
-const ROAD = "M 30 150 C 130 150 150 70 260 75 S 410 165 510 125 S 660 45 760 70 S 910 150 970 125";
+/** The landscape window, in its own 160 × 90 units. The car rides from x = PAD to x = 160 − PAD. */
+const WIN = { w: 160, h: 90 };
+const PAD = 22;
 /** Car icon box in course units, origin at the middle of its wheels' contact line. */
 const CAR = { w: 84, h: 26 };
+
+const FAR =
+  "M0 58 L18 40 L30 50 L48 30 L66 52 L82 38 L100 54 L118 34 L140 50 L160 42 L178 56 L196 36 L214 50 L232 32 L252 52 L270 40 L290 54 L308 34 L330 50 L350 38 L370 54 L388 32 L408 50 L428 40 L446 54 L466 36 L480 46 L480 72 L0 72 Z";
+const NEAR = "M0 64 Q20 52 40 62 T80 60 T120 64 T160 58 T200 64 T240 56 T280 64 T320 58 T360 64 T400 56 T440 64 T480 60 L480 72 L0 72 Z";
 
 function Arrow({ className = "" }: { className?: string }) {
   return (
@@ -45,7 +48,7 @@ function Arrow({ className = "" }: { className?: string }) {
   );
 }
 
-/** One car icon on the course: the team's own side view, or the placeholder with the year on it. */
+/** One car icon: the team's own side view, or the placeholder with the year on it. */
 function CarIcon({ car, year }: { car: HistoryCar; year: string }) {
   if (car.icon) {
     return <image href={car.icon} x={-CAR.w / 2} y={-CAR.h} width={CAR.w} height={CAR.h} preserveAspectRatio="xMidYMax meet" />;
@@ -64,17 +67,35 @@ function CarIcon({ car, year }: { car: HistoryCar; year: string }) {
   );
 }
 
-/** A guide sign. On the course its posts reach down toward the road. */
+/** The window the car drives through: a landscape that scrolls as the timeline moves. */
+function Landscape({ cars, years }: { cars: HistoryCar[]; years: string[] }) {
+  return (
+    <svg viewBox={`0 0 ${WIN.w} ${WIN.h}`} className="block size-full">
+      <rect width={WIN.w} height={WIN.h} fill="var(--ink)" />
+      <circle className="hr-sun" cx="128" cy="22" r="9" fill="var(--sun)" />
+      <path className="hr-far" d={FAR} fill="var(--paper)" fillOpacity="0.12" />
+      <path className="hr-near" d={NEAR} fill="var(--paper)" fillOpacity="0.22" />
+      <rect y="71" width={WIN.w} height="19" fill="var(--cocoa)" />
+      <line x1="0" y1="71" x2={WIN.w} y2="71" stroke="var(--paper)" strokeOpacity="0.5" strokeWidth="1" />
+      <line className="hr-lane" x1="0" y1="81" x2={WIN.w} y2="81" stroke="var(--sun)" strokeWidth="1.5" strokeDasharray="7 6" />
+      <g className="hr-car">
+        <g transform="scale(0.62)">
+          {cars.map((c, i) => (
+            <g key={i} className="hr-icon">
+              <CarIcon car={c} year={years[i]} />
+            </g>
+          ))}
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/** A guide sign. */
 function Sign({ children }: { children: ReactNode }) {
   return (
-    <div className="hr-sign flex origin-bottom flex-col">
-      <div className="w-[min(88vw,30rem)] rounded-[0.7rem] bg-sun p-1.5 text-ink">
-        <div className="rounded-[0.45rem] border-[3px] border-ink px-5 py-4 md:px-6 md:py-5">{children}</div>
-      </div>
-      <div aria-hidden="true" className="hidden h-[4svh] justify-around px-16 md:h-[8svh] [.hr-film_&]:flex">
-        <span className="w-2 bg-muted-dark" />
-        <span className="w-2 bg-muted-dark" />
-      </div>
+    <div className="hr-sign w-[min(100%,30rem)] shrink-0 origin-bottom rounded-[0.7rem] bg-sun p-1.5 text-ink">
+      <div className="rounded-[0.45rem] border-[3px] border-ink px-5 py-4 md:px-6 md:py-5">{children}</div>
     </div>
   );
 }
@@ -82,16 +103,16 @@ function Sign({ children }: { children: ReactNode }) {
 function Panel({ sign, story }: { sign: ReactNode; story: ReactNode }) {
   return (
     <article className="hr-panel relative w-full shrink-0 border-t border-line-dark [.hr-film_&]:h-full [.hr-film_&]:w-screen [.hr-film_&]:border-0">
-      <div className="mx-auto flex max-w-[90rem] flex-col gap-8 px-4 py-16 sm:px-6 md:flex-row md:items-end md:justify-between md:gap-12 [.hr-film_&]:absolute [.hr-film_&]:inset-x-0 [.hr-film_&]:bottom-[min(20vw,32svh)] [.hr-film_&]:top-0 [.hr-film_&]:justify-end [.hr-film_&]:py-0 [.hr-film_&]:pt-[24svh]">
-        <div className="hr-story max-w-md md:order-last md:[.hr-film_&]:mb-[8svh]">{story}</div>
+      <div className="mx-auto flex max-w-[90rem] flex-col gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between md:gap-12 [.hr-film_&]:h-full [.hr-film_&]:justify-center [.hr-film_&]:py-6">
         {sign}
+        <div className="hr-story max-w-md">{story}</div>
       </div>
     </article>
   );
 }
 
 function CarLine({ car }: { car: HistoryCar }) {
-  return <p className="mt-5 text-sm font-medium uppercase tracking-[0.08em] text-paper/60">Car: {car.name}</p>;
+  return <p className="mt-4 text-sm font-medium uppercase tracking-[0.08em] text-paper/60">Car: {car.name}</p>;
 }
 
 export default function HistoryRoad({
@@ -119,41 +140,38 @@ export default function HistoryRoad({
         const stage = el.querySelector<HTMLElement>(".hr-stage")!;
         const track = el.querySelector<HTMLElement>(".hr-track")!;
         const panels = gsap.utils.toArray<HTMLElement>(".hr-panel", el);
-        const road = el.querySelector<SVGPathElement>(".hr-road")!;
-        const car = el.querySelector<SVGGElement>(".hr-car")!;
         const icons = gsap.utils.toArray<SVGGElement>(".hr-icon", el);
-        const marks = gsap.utils.toArray<SVGCircleElement>(".hr-mark", el);
         stage.classList.add("hr-film");
         const span = n - 1;
+        const from = PAD;
+        const to = WIN.w - PAD;
 
-        // Stop markers at even distances along the road (where the car is at each stop).
-        const len = road.getTotalLength();
-        marks.forEach((m, i) => {
-          const p = road.getPointAtLength((len * i) / span);
-          m.setAttribute("cx", String(p.x));
-          m.setAttribute("cy", String(p.y));
-        });
-
-        // Which car is showing, and which stops are passed, follow the car itself.
+        // The car's icon follows the car itself: it swaps as the car passes each stop.
         let shown = 0;
         gsap.set(icons, { autoAlpha: 0, scale: 1, transformOrigin: "50% 100%" });
         gsap.set(icons[0], { autoAlpha: 1 });
         const follow = () => {
-          const t = drive.time();
-          marks.forEach((m, i) => m.classList.toggle("is-passed", i <= t + 0.001));
-          const i = Math.round(t);
+          const i = Math.round(drive.time());
           if (i === shown) return;
           gsap.to(icons[shown], { autoAlpha: 0, scale: 0.6, duration: 0.15, ease: "power2.in", overwrite: true });
           gsap.fromTo(icons[i], { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(2.6)", overwrite: true });
           shown = i;
         };
 
-        // The whole drive, one second per stop. Clicking a stop tweens the progress there.
-        const drive = gsap.timeline({ paused: true, defaults: { ease: "none" }, onUpdate: follow });
+        const drive = gsap.timeline({ paused: true, defaults: { ease: "none", duration: span }, onUpdate: follow });
         drive
-          .fromTo(track, { xPercent: 0 }, { xPercent: (-100 * span) / n, duration: span }, 0)
-          .fromTo(el.querySelector(".hr-cursor"), { xPercent: 0 }, { xPercent: 100, duration: span }, 0)
-          .to(car, { motionPath: { path: road, autoRotate: true }, duration: span }, 0);
+          // The stops slide past.
+          .fromTo(track, { xPercent: 0 }, { xPercent: (-100 * span) / n }, 0)
+          // The window rides the timeline; inside it the car rides the window, so it is always
+          // right above the stop it is at, and the window never leaves the timeline's ends.
+          .fromTo(el.querySelector(".hr-cursor"), { xPercent: 0 }, { xPercent: 100 }, 0)
+          .fromTo(el.querySelector(".hr-window"), { xPercent: (-100 * from) / WIN.w }, { xPercent: (-100 * to) / WIN.w }, 0)
+          .fromTo(el.querySelector(".hr-car"), { x: from, y: 78 }, { x: to, y: 78 }, 0)
+          // The landscape: further things move slower.
+          .fromTo(el.querySelector(".hr-sun"), { x: 0 }, { x: -24 }, 0)
+          .fromTo(el.querySelector(".hr-far"), { x: 0 }, { x: -WIN.w }, 0)
+          .fromTo(el.querySelector(".hr-near"), { x: 0 }, { x: -2 * WIN.w }, 0)
+          .fromTo(el.querySelector(".hr-lane"), { strokeDashoffset: 0 }, { strokeDashoffset: 130 * span }, 0);
         panels.forEach((panel, i) => {
           if (i === 0) return;
           // Each sign swings upright as you pull up to it; the story rises in after it.
@@ -161,27 +179,6 @@ export default function HistoryRoad({
           drive.fromTo(panel.querySelector(".hr-story"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, i - 0.35);
         });
         drive.progress(0);
-        follow();
-
-        // The road draws itself on, then the centre line, markers and car appear.
-        const bed = el.querySelector(".hr-bed")!;
-        gsap.set(bed, { strokeDasharray: 1, strokeDashoffset: 1 });
-        // Elements, not selector strings: the onEnter callback runs outside the GSAP context's scope.
-        const lane = road;
-        gsap.set([lane, ...marks, car], { autoAlpha: 0 });
-        ScrollTrigger.create({
-          trigger: stage,
-          start: "top 70%",
-          once: true,
-          onEnter: () => {
-            gsap
-              .timeline()
-              .to(bed, { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" })
-              .to(lane, { autoAlpha: 1, duration: 0.4 }, "-=0.3")
-              .to(marks, { autoAlpha: 1, duration: 0.3, stagger: 0.06 }, "<")
-              .fromTo(car, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, "<0.2");
-          },
-        });
 
         let at = 0;
         go.current = contextSafe!((target: number) => {
@@ -194,21 +191,40 @@ export default function HistoryRoad({
           gsap.to(drive, { progress: i / span, duration: Math.min(0.9 + 0.35 * far, 2.4), ease: "power3.inOut", overwrite: true });
         });
 
-        // Swipe on touch screens.
-        let x0: number | null = null;
-        const down = (e: PointerEvent) => void (x0 = e.pointerType === "mouse" ? null : e.clientX);
+        // Swipe left for later, right for earlier: touch, pen or mouse drag...
+        let start: { x: number; y: number } | null = null;
+        const down = (e: PointerEvent) => void (start = { x: e.clientX, y: e.clientY });
         const up = (e: PointerEvent) => {
-          if (x0 === null) return;
-          const dx = e.clientX - x0;
-          x0 = null;
-          if (Math.abs(dx) > 50) go.current(at + (dx < 0 ? 1 : -1));
+          if (!start) return;
+          const dx = e.clientX - start.x;
+          const dy = e.clientY - start.y;
+          start = null;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go.current(at + (dx < 0 ? 1 : -1));
+        };
+        // ...and a sideways trackpad swipe: one stop per gesture.
+        let sum = 0;
+        let locked = false;
+        let idle: ReturnType<typeof setTimeout> | undefined;
+        const wheel = (e: WheelEvent) => {
+          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+          e.preventDefault(); // not the browser's back/forward gesture
+          sum += e.deltaX;
+          clearTimeout(idle);
+          idle = setTimeout(() => ((sum = 0), (locked = false)), 180);
+          if (!locked && Math.abs(sum) > 40) {
+            locked = true;
+            go.current(at + (sum > 0 ? 1 : -1));
+          }
         };
         stage.addEventListener("pointerdown", down);
         stage.addEventListener("pointerup", up);
+        stage.addEventListener("wheel", wheel, { passive: false });
 
         return () => {
           stage.removeEventListener("pointerdown", down);
           stage.removeEventListener("pointerup", up);
+          stage.removeEventListener("wheel", wheel);
+          clearTimeout(idle);
           stage.classList.remove("hr-film");
           go.current = () => {};
           setIndex(0);
@@ -226,138 +242,116 @@ export default function HistoryRoad({
     e.currentTarget.querySelectorAll<HTMLButtonElement>(".hr-stop")[i]?.focus();
   };
 
-  const roundButton =
-    "grid size-11 place-items-center rounded-full border border-paper/50 transition-[background-color,color,opacity,scale] duration-150 enabled:hover:bg-paper enabled:hover:text-ink disabled:opacity-30 motion-safe:active:scale-[0.96]";
-
   return (
     <section ref={root} aria-labelledby="race-title" className="bg-ink text-paper">
-      {/* overflow-clip, not hidden: focusing a route button must never scroll the stage sideways. */}
-      <div className="hr-stage relative touch-pan-y [&.hr-film]:h-svh [&.hr-film]:min-h-[640px] [&.hr-film]:overflow-clip">
-        {/* Header: above the panels when static, over them in the film. */}
-        <div className="relative z-20 mx-auto max-w-[90rem] px-4 py-16 sm:px-6 md:py-24 [.hr-film_&]:absolute [.hr-film_&]:inset-x-0 [.hr-film_&]:top-0 [.hr-film_&]:py-0 [.hr-film_&]:pt-[3svh]">
-          <div className="flex items-end justify-between gap-6">
-            <h2 id="race-title" className="display text-[10vw] leading-[0.85] lg:text-8xl 2xl:text-9xl">
-              Built to compete.
-            </h2>
-            <div className="hidden shrink-0 gap-2 [.hr-film_&]:flex">
-              <button type="button" onClick={() => go.current(index - 1)} disabled={index === 0} aria-label="Previous stop" className={roundButton}>
-                <span aria-hidden="true">←</span>
-              </button>
-              <button type="button" onClick={() => go.current(index + 1)} disabled={index === n - 1} aria-label="Next stop" className={roundButton}>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
+      {/* overflow-clip, not hidden: focusing a timeline button must never scroll the stage sideways. */}
+      <div className="hr-stage relative touch-pan-y [&.hr-film]:flex [&.hr-film]:h-svh [&.hr-film]:min-h-[640px] [&.hr-film]:cursor-grab [&.hr-film]:select-none [&.hr-film]:flex-col [&.hr-film]:overflow-clip [&.hr-film]:active:cursor-grabbing">
+        <div className="relative z-20 mx-auto w-full max-w-[90rem] px-4 py-16 sm:px-6 md:py-24 [.hr-film_&]:shrink-0 [.hr-film_&]:py-0 [.hr-film_&]:pt-[4svh]">
+          <h2 id="race-title" className="display text-[10vw] leading-[0.85] lg:text-8xl 2xl:text-9xl">
+            Built to compete.
+          </h2>
 
-          {/* The route: every stop is a button; the gold cursor drives to the one you pick. */}
+          {/* The timeline: every stop is a button; the car drives to the one you pick. */}
           <nav aria-label="Sunstang history" onKeyDown={onKey} className="relative mt-6 hidden [.hr-film_&]:block">
-            <div aria-hidden="true" className="absolute inset-x-0 top-[9px] border-t border-paper/40" />
-            <div aria-hidden="true" className="hr-cursor pointer-events-none absolute inset-x-0 top-0 h-5">
-              <span className="absolute left-0 top-[3px] size-3.5 -translate-x-1/2 rounded-full bg-sun" />
+            {/* The window onto the landscape, riding the line. Decorative. */}
+            <div aria-hidden="true" className="relative h-[5.625rem] md:h-[7.875rem]">
+              <div className="hr-cursor pointer-events-none absolute inset-0">
+                <div className="hr-window absolute bottom-2 left-0 h-full w-40 overflow-hidden rounded-md border-2 border-paper/60 md:w-56">
+                  <Landscape cars={cars} years={years} />
+                </div>
+              </div>
             </div>
-            <ol className="relative flex justify-between">
-              {years.map((y, i) => (
-                <li key={i} className={`flex w-0 ${i === 0 ? "justify-start" : i === n - 1 ? "justify-end" : "justify-center"}`}>
-                  <button
-                    type="button"
-                    onClick={() => go.current(i)}
-                    aria-label={labels[i]}
-                    aria-current={i === index ? "step" : undefined}
-                    tabIndex={i === index ? 0 : -1}
-                    className={`hr-stop group flex shrink-0 flex-col gap-2 py-0.5 ${i === 0 ? "-ms-[7px] items-start" : i === n - 1 ? "-me-[7px] items-end" : "items-center"}`}
-                  >
-                    <span aria-hidden="true" className={`size-3.5 rounded-full border-2 border-ink transition-[background-color,scale] duration-200 group-hover:scale-125 ${i <= index ? "bg-sun" : "bg-paper/60"}`} />
-                    <span aria-hidden="true" className={`display whitespace-nowrap text-sm tabular-nums transition-colors duration-200 md:text-lg ${i === index ? "text-sun" : "text-paper/70 group-hover:text-paper max-md:invisible"}`}>
-                      {y}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+            <div className="relative">
+              <div aria-hidden="true" className="absolute inset-x-0 top-[7px] border-t border-paper/40" />
+              <ol className="relative flex justify-between">
+                {years.map((y, i) => (
+                  <li key={i} className={`flex w-0 ${i === 0 ? "justify-start" : i === n - 1 ? "justify-end" : "justify-center"}`}>
+                    <button
+                      type="button"
+                      onClick={() => go.current(i)}
+                      aria-label={labels[i]}
+                      aria-current={i === index ? "step" : undefined}
+                      tabIndex={i === index ? 0 : -1}
+                      className={`hr-stop group flex shrink-0 flex-col gap-2 ${i === 0 ? "-ms-[7px] items-start" : i === n - 1 ? "-me-[7px] items-end" : "items-center"}`}
+                    >
+                      <span aria-hidden="true" className={`size-3.5 rounded-full border-2 border-ink transition-[background-color,scale] duration-200 group-hover:scale-125 ${i <= index ? "bg-sun" : "bg-paper/60"}`} />
+                      <span aria-hidden="true" className={`display whitespace-nowrap text-sm tabular-nums transition-colors duration-200 md:text-lg ${i === index ? "text-sun" : "text-paper/70 group-hover:text-paper max-md:invisible"}`}>
+                        {y}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </nav>
         </div>
 
-        {/* The course: the road, a marker per stop, and the car. Decorative; the route carries the interaction. */}
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-10 hidden h-[min(20vw,32svh)] [.hr-film_&]:block">
-          <svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax meet" className="size-full overflow-visible">
-            <path className="hr-bed" d={ROAD} pathLength={1} fill="none" stroke="var(--paper)" strokeOpacity="0.14" strokeWidth="26" strokeLinecap="round" />
-            <path className="hr-road hr-lane" d={ROAD} fill="none" stroke="var(--sun)" strokeWidth="2" strokeDasharray="10 9" />
-            {years.map((_, i) => (
-              <circle key={i} className="hr-mark fill-ink stroke-paper/70 [&.is-passed]:fill-sun [&.is-passed]:stroke-sun" r="6" strokeWidth="2.5" />
+        {/* The stops, below the timeline: they slide past inside this area and never cover it. */}
+        <div className="relative [.hr-film_&]:min-h-0 [.hr-film_&]:flex-1 [.hr-film_&]:overflow-clip">
+          <div className="hr-track flex flex-col [.hr-film_&]:absolute [.hr-film_&]:inset-0 [.hr-film_&]:w-max [.hr-film_&]:flex-row">
+            {stops.map((s, i) => (
+              <Panel
+                key={i}
+                sign={
+                  <Sign>
+                    <p className="flex items-center justify-between gap-4 text-sm font-semibold uppercase tracking-[0.08em]">
+                      {s.event}
+                      <Arrow className="text-2xl" />
+                    </p>
+                    <h3 className="display mt-3 text-4xl leading-[0.85] md:text-7xl">{s.city}</h3>
+                    <p className="mt-2 font-medium md:text-lg">{s.country}</p>
+                    <div className="mt-4 flex items-baseline justify-between gap-4 border-t-[3px] border-ink pt-3">
+                      <span className="display text-2xl tabular-nums md:text-4xl">{s.year}</span>
+                      <span className="text-sm font-medium">{s.dates}</span>
+                    </div>
+                  </Sign>
+                }
+                story={
+                  <>
+                    <p className="display text-2xl text-sun md:text-4xl">{s.result}</p>
+                    <p className="mt-3 leading-relaxed text-paper/85 md:mt-4 md:text-lg">{s.story}</p>
+                    <CarLine car={s.car} />
+                  </>
+                }
+              />
             ))}
-            <g className="hr-car">
-              {cars.map((c, i) => (
-                <g key={i} className="hr-icon">
-                  <CarIcon car={c} year={years[i]} />
-                </g>
-              ))}
-            </g>
-          </svg>
-        </div>
 
-        <div className="hr-track flex flex-col [.hr-film_&]:absolute [.hr-film_&]:inset-0 [.hr-film_&]:w-max [.hr-film_&]:flex-row">
-          {stops.map((s, i) => (
+            {/* The next stop: where the current car is headed. */}
             <Panel
-              key={i}
               sign={
                 <Sign>
                   <p className="flex items-center justify-between gap-4 text-sm font-semibold uppercase tracking-[0.08em]">
-                    {s.event}
-                    <Arrow className="text-2xl" />
+                    {next.label}
+                    <span className="display text-xl tabular-nums">{next.season}</span>
                   </p>
-                  <h3 className="display mt-3 text-5xl leading-[0.85] md:text-7xl">{s.city}</h3>
-                  <p className="mt-2 text-lg font-medium">{s.country}</p>
-                  <div className="mt-4 flex items-baseline justify-between gap-4 border-t-[3px] border-ink pt-3">
-                    <span className="display text-3xl tabular-nums md:text-4xl">{s.year}</span>
-                    <span className="text-sm font-medium">{s.dates}</span>
-                  </div>
+                  <ul className="mt-2 divide-y-[3px] divide-ink">
+                    {competitions.map((c) => (
+                      <li key={c.short} className="flex items-center justify-between gap-4 py-2">
+                        <h3 className="display text-4xl leading-[0.9] md:text-7xl">
+                          <span className="sr-only">{c.name} </span>
+                          <span aria-hidden="true">{c.short}</span>
+                        </h3>
+                        <Arrow className="text-3xl md:text-4xl" />
+                      </li>
+                    ))}
+                  </ul>
                 </Sign>
               }
               story={
                 <>
-                  <p className="display text-3xl text-sun md:text-4xl">{s.result}</p>
-                  <p className="mt-4 text-lg leading-relaxed text-paper/85">{s.story}</p>
-                  <CarLine car={s.car} />
+                  <ul className="space-y-4 md:space-y-6">
+                    {competitions.map((c) => (
+                      <li key={c.short}>
+                        <p className="display text-xl text-sun md:text-3xl">{c.name}</p>
+                        <p className="mt-2 leading-relaxed text-paper/85 max-md:[.hr-film_&]:hidden md:text-lg">{c.blurb}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <CarLine car={next.car} />
                 </>
               }
             />
-          ))}
-
-          {/* The next stop: where the current car is headed. */}
-          <Panel
-            sign={
-              <Sign>
-                <p className="flex items-center justify-between gap-4 text-sm font-semibold uppercase tracking-[0.08em]">
-                  {next.label}
-                  <span className="display text-xl tabular-nums">{next.season}</span>
-                </p>
-                <ul className="mt-3 divide-y-[3px] divide-ink">
-                  {competitions.map((c) => (
-                    <li key={c.short} className="flex items-center justify-between gap-4 py-2">
-                      <h3 className="display text-5xl leading-[0.9] md:text-7xl">
-                        <span className="sr-only">{c.name} </span>
-                        <span aria-hidden="true">{c.short}</span>
-                      </h3>
-                      <Arrow className="text-4xl" />
-                    </li>
-                  ))}
-                </ul>
-              </Sign>
-            }
-            story={
-              <>
-                <ul className="space-y-6">
-                  {competitions.map((c) => (
-                    <li key={c.short}>
-                      <p className="display text-2xl text-sun md:text-3xl">{c.name}</p>
-                      <p className="mt-2 text-lg leading-relaxed text-paper/85">{c.blurb}</p>
-                    </li>
-                  ))}
-                </ul>
-                <CarLine car={next.car} />
-              </>
-            }
-          />
+          </div>
         </div>
       </div>
     </section>
