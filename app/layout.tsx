@@ -4,6 +4,8 @@ import Intro from "@/components/intro/intro";
 import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
 import ScrollDamper from "@/components/layout/scroll-damper";
+import { loadingGate } from "@/components/loading/gate";
+import LoadingScreen from "@/components/loading/loading-screen";
 import { intro } from "@/content/intro";
 import { jsonLdScript, organizationJsonLd, siteMetadata } from "@/lib/seo";
 import "./globals.css";
@@ -26,10 +28,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-scroll-behavior="smooth" className={jost.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: introGate }} />
+        <script dangerouslySetInnerHTML={{ __html: introGate + loadingGate }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd) }} />
       </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">
+        {/* First in <body>, so a slow connection paints it before the page has arrived */}
+        <LoadingScreen />
         <a
           href="#main-content"
           className="fixed left-4 top-4 z-[100] -translate-y-24 bg-sun px-4 py-3 font-semibold text-ink transition-transform focus:translate-y-0"

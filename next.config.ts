@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
     root: projectRoot,
   },
   poweredByHeader: false,
+  experimental: {
+    // Styles travel inside the HTML. As separate files they block the first paint, so on a slow
+    // connection the loading screen (components/loading) would itself wait behind a blank page.
+    inlineCss: true,
+  },
   async headers() {
     return [
       {

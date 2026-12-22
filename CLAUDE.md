@@ -28,7 +28,7 @@ There is no unit test suite; `npm run check` plus `npm run smoke` is the verific
 
 Content and presentation are split on purpose:
 
-- `content/` — **all** editable data as typed TS: `site.ts` (season, links, stats), `leads.ts` (roster), `sponsors.ts` (sponsors, tiers, packages), `subsystems/<slug>.ts` (one file per subteam). Shapes live in `content/types.ts`.
+- `content/` — **all** editable data as typed TS: `site.ts` (season, links, stats), `leads.ts` (roster), `sponsors.ts` (sponsors, tiers, packages), `screens.ts` (loading screen and 404), `subsystems/<slug>.ts` (one file per subteam). Shapes live in `content/types.ts`.
 - `app/` — routes that only read from `content/`. `app/subsystems/[slug]` is generated from `content/subsystems/index.ts` via `generateStaticParams` with `dynamicParams = false`, so a subsystem page exists iff it is in that list. `sitemap.ts` is derived the same way.
 - `lib/seo.ts` — search and share metadata: site defaults, `pageMetadata()` for each page, and the Organization JSON-LD.
 - `components/` — presentational pieces grouped by area (`layout`, `ui`, `subsystem`, `people`). Server components by default; only `navbar`, `scroll-damper`, `page-transition`, `reveal`, `intro`, `team-story`, `subteam-ring`, `sponsor-carousel` and `sponsor-form` are client components.

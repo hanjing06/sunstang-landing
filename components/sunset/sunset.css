@@ -1,0 +1,179 @@
+/*
+ * The sunset run: a mustang galloping past the sun. The 404 page shows the whole scene; the loading
+ * screen uses just the mustang. CSS only, because the loading screen has to move before any JavaScript has arrived.
+ *
+ * Tune the feel here:
+ *   --stride   seconds per gallop stride (lower = faster horse)
+ *   --travel   seconds for the ground to pass by once
+ *   --still    where in the stride (0-1) the horse is frozen under reduced motion
+ */
+.ms-horse {
+  --stride: 0.62s;
+  --still: 0.2;
+}
+
+.sunset-run {
+  --travel: 2.6s;
+}
+
+/* ── Gallop ─────────────────────────────────────────────────
+ * Angles are relative to the segment above. 0deg hangs straight down, negative swings forward
+ * (towards the head), positive swings back.
+ *   0%  hoof lands   25%  pushes off   50%  folds up   80%  reaches forward
+ * Each leg runs the same cycle, shifted by its --phase (set in mustang.tsx).
+ */
+.ms-joint,
+.ms-body {
+  animation: var(--stride) linear infinite;
+  animation-delay: calc(var(--stride) * (var(--phase, 0) - 1 - var(--still)));
+}
+
+.ms-thigh { animation-name: ms-thigh; }
+.ms-gaskin { animation-name: ms-gaskin; }
+.ms-hind-cannon { animation-name: ms-hind-cannon; }
+.ms-hind-hoof { animation-name: ms-hind-hoof; }
+.ms-forearm { animation-name: ms-forearm; }
+.ms-fore-cannon { animation-name: ms-fore-cannon; }
+.ms-fore-hoof { animation-name: ms-fore-hoof; }
+
+@keyframes ms-thigh {
+  0%, 100% { transform: rotate(-55deg); }
+  12% { transform: rotate(-25deg); }
+  25% { transform: rotate(0deg); }
+  35% { transform: rotate(5deg); }
+  50% { transform: rotate(-25deg); }
+  65% { transform: rotate(-60deg); }
+  80% { transform: rotate(-72deg); }
+  92% { transform: rotate(-65deg); }
+}
+
+@keyframes ms-gaskin {
+  0%, 12%, 25%, 100% { transform: rotate(50deg); }
+  35% { transform: rotate(60deg); }
+  50% { transform: rotate(90deg); }
+  65% { transform: rotate(105deg); }
+  80% { transform: rotate(87deg); }
+  92% { transform: rotate(60deg); }
+}
+
+@keyframes ms-hind-cannon {
+  0%, 12%, 100% { transform: rotate(-25deg); }
+  25% { transform: rotate(-15deg); }
+  35% { transform: rotate(5deg); }
+  50% { transform: rotate(-25deg); }
+  65%, 80% { transform: rotate(-50deg); }
+  92% { transform: rotate(-33deg); }
+}
+
+@keyframes ms-hind-hoof {
+  0%, 100% { transform: rotate(20deg); }
+  12% { transform: rotate(-30deg); }
+  25% { transform: rotate(-5deg); }
+  35% { transform: rotate(30deg); }
+  50% { transform: rotate(50deg); }
+  65% { transform: rotate(45deg); }
+  80% { transform: rotate(35deg); }
+  92% { transform: rotate(28deg); }
+}
+
+@keyframes ms-forearm {
+  0%, 100% { transform: rotate(-30deg); }
+  12% { transform: rotate(0deg); }
+  25% { transform: rotate(28deg); }
+  35% { transform: rotate(35deg); }
+  50% { transform: rotate(5deg); }
+  65% { transform: rotate(-45deg); }
+  80% { transform: rotate(-68deg); }
+  90% { transform: rotate(-55deg); }
+}
+
+@keyframes ms-fore-cannon {
+  0%, 12%, 25%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(35deg); }
+  50% { transform: rotate(95deg); }
+  65% { transform: rotate(100deg); }
+  80% { transform: rotate(50deg); }
+  90% { transform: rotate(10deg); }
+}
+
+@keyframes ms-fore-hoof {
+  0%, 100% { transform: rotate(-5deg); }
+  12% { transform: rotate(-28deg); }
+  25% { transform: rotate(-12deg); }
+  35%, 65% { transform: rotate(40deg); }
+  50% { transform: rotate(45deg); }
+  80% { transform: rotate(20deg); }
+  90% { transform: rotate(0deg); }
+}
+
+/* The body rocks: low in front as the forelegs land, lifted while all four feet are off the ground. */
+.ms-body {
+  animation-name: ms-body;
+  transform-origin: 150px 90px;
+}
+
+@keyframes ms-body {
+  0%, 100% { transform: translateY(-5px) rotate(-3deg); }
+  30% { transform: translateY(2px) rotate(-0.5deg); }
+  55% { transform: translateY(3px) rotate(2.5deg); }
+  80% { transform: translateY(-6px) rotate(0.5deg); }
+}
+
+.ms-neck { animation-name: ms-neck; }
+.ms-tail { animation-name: ms-tail; }
+.ms-mane { animation-name: ms-mane; transform-origin: 30px -66px; }
+
+@keyframes ms-neck {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes ms-tail {
+  0%, 100% { transform: rotate(7deg); }
+  50% { transform: rotate(-7deg) scaleX(1.06); }
+}
+
+@keyframes ms-mane {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(5deg) scaleX(1.05); }
+  70% { transform: rotate(-4deg); }
+}
+
+/* ── Scenery ────────────────────────────────────────────── */
+.sr-cloud {
+  animation: sr-cloud 14s ease-in-out infinite alternate;
+}
+
+.sr-cloud:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes sr-cloud {
+  from { transform: translateX(-16px); }
+  to { transform: translateX(16px); }
+}
+
+/* Twice as wide as the screen with the dashes drawn twice, so -50% loops without a seam. */
+.sr-ground {
+  width: 200%;
+  animation: sr-ground var(--travel) linear infinite;
+}
+
+@keyframes sr-ground {
+  to { transform: translateX(-50%); }
+}
+
+/* Reduced motion: hold one clean frame of the stride instead of the site-wide "jump to the end". */
+@media (prefers-reduced-motion: reduce) {
+  .ms-joint,
+  .ms-body {
+    animation-duration: var(--stride) !important;
+    animation-iteration-count: infinite !important;
+    animation-play-state: paused !important;
+  }
+
+  .sr-cloud,
+  .sr-ground {
+    animation: none;
+  }
+}
