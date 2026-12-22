@@ -56,7 +56,7 @@ export default function Hero({
 
   return (
     <section aria-labelledby="hero-title" className="kinetic-hero bg-paper text-espresso">
-      <div className="relative overflow-hidden px-4 pt-[var(--hero-pad)] sm:px-6">
+      <div className="relative overflow-hidden px-4 pt-6 sm:px-6 md:pt-8">
         <div className="@container relative mx-auto max-w-[90rem]">
           <div className="absolute bottom-10 right-0 top-[22cqw] hidden w-[52%] md:block">
             <CarSketch view="plan" at="end" />

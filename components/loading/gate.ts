@@ -13,7 +13,6 @@ import { loading } from "@/content/screens";
 //   data-loading="show"     covering the page
 //   data-loading="closing"  the wordmark's window shuts, page still hidden
 //   data-loading="leaving"  fading out, page live underneath
-//   data-loading-home       on the home page: the wordmark waits on the header's baseline
 //   data-landed             the wordmark is becoming the header of this page (see land())
 //
 // Without JavaScript nothing is set, so the page simply shows. In development, add ?loading to any
@@ -28,6 +27,7 @@ const SEEN = "sunstang-opening-seen";
 /** How long the exit takes. Match the closing and leaving animations in loading.css. */
 const CLOSE_MS = 450;
 const LEAVE_MS = 700;
+const LAND_MS = 1200;
 
 const holdForDesign =
   process.env.NODE_ENV === "development" ? `new URLSearchParams(location.search).has("loading")` : "false";
@@ -44,14 +44,13 @@ try{opening=!sessionStorage.getItem("${SEEN}")&&!location.hash&&!matchMedia("(pr
 sessionStorage.setItem("${SEEN}","1");}catch(e){opening=false;}}
 if(!hold&&!slow&&!opening)return;
 h.dataset.loading="show";
-if(location.pathname==="/")h.dataset.loadingHome="";
 var t0=performance.now(),over=false;
 function end(){
 if(over)return;over=true;
 removeEventListener("keydown",key);
 h.dataset.loading="closing";
-setTimeout(function(){land();h.dataset.loading="leaving";},${CLOSE_MS});
-setTimeout(function(){delete h.dataset.loading;},${CLOSE_MS + LEAVE_MS});}
+setTimeout(function(){land();h.dataset.loading="leaving";
+setTimeout(function(){delete h.dataset.loading;},"landed" in h.dataset?${LAND_MS}:${LEAVE_MS});},${CLOSE_MS});}
 // Measure from the shut wordmark to the page's own one, so the first can turn into the second.
 function land(){
 var m=document.querySelector(".loading-mark"),g=document.querySelector("[data-loading-target]");

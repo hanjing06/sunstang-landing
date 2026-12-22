@@ -124,30 +124,6 @@ h2.display {
 }
 
 /*
- * Opening wordmark: the sizes shared by the loading screen (components/loading) and the home
- * header it grows into (components/home/hero.tsx). On the home page the
- * loader's letters stand on the same line as the header's, worked out from these in loading.css.
- */
-:root {
-  --nav-h: 73px;
-  --hero-side: 1rem;
-  --wordmark-from: 12.5vw;
-  --wordmark-to: calc(0.18 * min(100vw - 2 * var(--hero-side), 90rem)); /* 18cqw in the hero */
-  --hero-pad: 1.5rem; /* space above the header */
-}
-
-@media (width >= 40rem) {
-  :root { --hero-side: 1.5rem; }
-}
-
-@media (width >= 48rem) {
-  :root {
-    --wordmark-from: 7vw;
-    --hero-pad: 2rem;
-  }
-}
-
-/*
  * Home hero kinetic type (components/home/hero.tsx). Every element's resting style is its final
  * state, so with no animation (reduced motion) the hero is simply complete. Timings come in as
  * --d / --in / --out custom properties.

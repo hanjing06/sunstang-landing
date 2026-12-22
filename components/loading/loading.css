@@ -27,37 +27,25 @@ html:is([data-loading="show"], [data-loading="closing"]) body > :not(.loading-sc
   visibility: hidden;
 }
 
-/* Hold the home hero's opening until the screen lifts. */
-html:is([data-loading="show"], [data-loading="closing"]) .kinetic-hero * {
+/* Hold the home hero's opening until the screen has lifted and the wordmark has landed. */
+html[data-loading] .kinetic-hero * {
   animation-play-state: paused;
 }
 
 .loading-mark.display {
-  font-size: var(--wordmark-from);
+  font-size: 12.5vw;
   font-weight: 700; /* same as the h1 it lands on */
   animation: loading-in 0.3s ease-out backwards;
 }
 
+@media (width >= 48rem) {
+  .loading-mark.display {
+    font-size: 7vw;
+  }
+}
+
 @keyframes loading-in {
   from { opacity: 0; }
-}
-
-/*
- * Home page: the wordmark waits on the baseline of the header it becomes, so on the way out it
- * grows from its bottom edge without travelling. The sizes come from "Opening wordmark" in
- * globals.css; land() in gate.ts corrects anything left over.
- */
-html[data-loading-home] .loading-screen {
-  align-items: flex-start;
-}
-
-html[data-loading-home] .loading-mark {
-  /* No height, so its content is centred on this line. 0.45 is half the header's line height;
-     0.3475 is how far Jost's baseline sits below the middle of a line, in em. */
-  height: 0;
-  margin-top: calc(
-    var(--nav-h) + var(--hero-pad) + 0.45 * var(--wordmark-to) + 0.3475 * (var(--wordmark-to) - var(--wordmark-from))
-  );
 }
 
 /* Opens from a slit between the two halves of the wordmark, pushing them apart. */
@@ -122,17 +110,18 @@ html[data-loading="leaving"] .loading-mark {
     opacity 0.25s ease-out 0.2s;
 }
 
-/* Landing: only the background fades, and the wordmark grows to the header's size. */
+/* Landing: only the background fades, and the wordmark glides up and grows into the header in one
+   slow move. The timings add up to LAND_MS in gate.ts. */
 html[data-loading="leaving"][data-landed] .loading-screen {
   background-color: transparent;
   opacity: 1;
-  transition: background-color 0.3s ease-out 0.4s;
+  transition: background-color 0.45s ease-out 0.75s;
 }
 
 html[data-loading="leaving"][data-landed] .loading-mark {
   opacity: 1;
   transform: translate(var(--land-x), var(--land-y)) scale(var(--land-scale));
-  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 1.2s cubic-bezier(0.6, 0, 0.15, 1);
 }
 
 /* The real header waits, already in its final state, until the loader's wordmark is on top of it. */
